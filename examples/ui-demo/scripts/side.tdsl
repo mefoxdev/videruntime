@@ -1,0 +1,10 @@
+# Переключатели боковой панели работают как радиокнопки.
+when changed
+	if self.checked
+		for each n in ["All", "Installed", "Updates"]
+			var b = find(n)
+			b.checked = n is name
+		var st = find("Status")
+		st.text = "Раздел: {self.text}"
+	else
+		self.checked = yes

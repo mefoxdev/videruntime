@@ -1,0 +1,18 @@
+{
+  "version": 7,
+  "type": "theme",
+  "theme": {
+    "colors": {
+      "bg": "#0f1218",
+      "accent": "#6c8cff",
+      "accent_hover": "#869fff",
+      "accent_press": "#5473e6"
+    },
+    "styles": {
+      "Panel.backdrop": {
+        "boxes": { "normal": { "bg": "$bg", "border": "#00000000", "border_w": 0, "radius": 0, "pad": [0, 0, 0, 0] } }
+      },
+      "Label.title": { "font_size": 26 }
+    }
+  }
+}

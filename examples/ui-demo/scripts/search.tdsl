@@ -1,0 +1,8 @@
+when changed
+	send "filter" with self.text to Games
+
+when submit
+	print "поиск: {self.text}"
+
+when focus
+	self.tooltip = ""

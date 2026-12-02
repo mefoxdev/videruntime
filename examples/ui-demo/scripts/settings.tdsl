@@ -1,0 +1,3 @@
+when click
+	var d = find("Dialog")
+	d.visible = yes

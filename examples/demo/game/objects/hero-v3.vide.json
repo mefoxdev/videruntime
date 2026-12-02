@@ -1,0 +1,39 @@
+{
+  "version": 6,
+  "type": "object",
+  "image_mode": "pixel",
+  "tile_size": 16,
+  "scene": {
+    "name": "hero-v3",
+    "kind": "Body",
+    "x": 0,
+    "y": 0,
+    "body": {
+      "script": true,
+      "physics": true
+    },
+    "children": [
+      {
+        "name": "Collider",
+        "kind": "Collider",
+        "x": 0,
+        "y": 0,
+        "shape": {
+          "type": "rect",
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "name": "hero",
+        "kind": "Sprite",
+        "x": -8,
+        "y": -6,
+        "w": 32,
+        "h": 32,
+        "color": "#8a8f9c",
+        "texture": "assets/sprite.vimg"
+      }
+    ]
+  }
+}

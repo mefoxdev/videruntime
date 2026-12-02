@@ -1,0 +1,13 @@
+# Один скрипт на нескольких узлах: какой узел сработал, выясняем по имени.
+when changed
+	if name is "Quality"
+		var names = self.items
+		show toast "Качество: {names[self.selected]}"
+	else if name is "Fps"
+		var st = find("Status")
+		st.text = "Лимит кадров: {self.value}"
+	else if name is "PrefTabs"
+		print "вкладка {self.current}"
+	else if self.checked
+		var st = find("Status")
+		st.text = "Сложность: {self.text}"

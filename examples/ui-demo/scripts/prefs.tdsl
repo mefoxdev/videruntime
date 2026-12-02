@@ -1,0 +1,11 @@
+# Кнопка «Параметры…» открывает диалог; сам диалог сообщает о сохранении тостом.
+when click
+	if name is "PrefsButton"
+		var d = find("Prefs")
+		d.visible = yes
+
+when confirmed
+	show toast "Настройки сохранены"
+
+when closed
+	print "диалог параметров закрыт"

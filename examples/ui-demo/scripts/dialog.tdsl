@@ -1,0 +1,13 @@
+when click
+	if name is "Close"
+		var d = find("Dialog")
+		d.visible = no
+
+when changed
+	if name is "Volume"
+		var l = find("VolLabel")
+		l.text = "Громкость: {round(self.value)}"
+		remember "volume" as self.value
+
+when closed
+	print "диалог закрыт пользователем"

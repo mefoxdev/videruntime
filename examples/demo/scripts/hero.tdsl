@@ -1,0 +1,32 @@
+# hero.tdsl — the player
+
+var speed = 0
+var stamina = 100
+
+when update
+	if not key space is held
+		speed = 50
+		if stamina < 100
+			stamina += 10 per second
+	else if stamina < 9 and key space is held
+		speed = 180
+		stamina -= 10 per second
+
+when key left held
+	move left by speed per second
+	flip = yes
+
+when key right held
+	move right by speed per second
+	flip = no
+
+when key up held
+	move up by speed * 2 per second
+
+when key down held
+	move down by speed per second
+
+when touch "coin"
+	destroy other
+	send "coin-collected"
+	play sound "coin.wav"

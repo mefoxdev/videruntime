@@ -1,0 +1,671 @@
+{
+  "version": 8,
+  "type": "scene",
+  "image_mode": "pixel",
+  "view": {
+    "w": 320,
+    "h": 180
+  },
+  "tick_rate": 60,
+  "ui_scale": 0,
+  "scene": {
+    "name": "UI demo",
+    "kind": "Node",
+    "children": [
+      {
+        "name": "UI",
+        "kind": "Canvas",
+        "children": [
+          {
+            "name": "Backdrop",
+            "kind": "Panel",
+            "ui": {
+              "anchors": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "variant": "backdrop"
+            }
+          },
+          {
+            "name": "Root",
+            "kind": "Margin",
+            "ui": {
+              "anchors": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "margin": [
+                20,
+                16,
+                20,
+                16
+              ]
+            },
+            "children": [
+              {
+                "name": "Page",
+                "kind": "VBox",
+                "ui": {
+                  "v_sep": 14
+                },
+                "children": [
+                  {
+                    "name": "Header",
+                    "kind": "HBox",
+                    "ui": {
+                      "h_sep": 12
+                    },
+                    "children": [
+                      {
+                        "name": "Title",
+                        "kind": "Label",
+                        "ui": {
+                          "text": "ViDe Store",
+                          "variant": "title",
+                          "valign": "middle"
+                        }
+                      },
+                      {
+                        "name": "Gap",
+                        "kind": "Spacer",
+                        "ui": {
+                          "h_expand": true
+                        }
+                      },
+                      {
+                        "name": "Search",
+                        "kind": "TextInput",
+                        "script": "scripts/search.tdsl",
+                        "ui": {
+                          "placeholder": "Поиск игр…",
+                          "min_size": [
+                            280,
+                            0
+                          ],
+                          "max_len": 60,
+                          "tooltip": "Введите часть названия"
+                        }
+                      },
+                      {
+                        "name": "PrefsButton",
+                        "kind": "Button",
+                        "script": "scripts/prefs.tdsl",
+                        "ui": {
+                          "text": "Параметры…",
+                          "variant": "primary",
+                          "tooltip": "Диалог с вкладками"
+                        }
+                      },
+                      {
+                        "name": "SettingsButton",
+                        "kind": "Button",
+                        "script": "scripts/settings.tdsl",
+                        "ui": {
+                          "text": "Настройки",
+                          "tooltip": "Звук и громкость"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Body",
+                    "kind": "HBox",
+                    "ui": {
+                      "h_sep": 14,
+                      "v_expand": true
+                    },
+                    "children": [
+                      {
+                        "name": "Side",
+                        "kind": "Panel",
+                        "ui": {
+                          "min_size": [
+                            210,
+                            0
+                          ]
+                        },
+                        "children": [
+                          {
+                            "name": "SideBox",
+                            "kind": "VBox",
+                            "ui": {
+                              "anchors": [
+                                0,
+                                0,
+                                1,
+                                1
+                              ],
+                              "v_sep": 8
+                            },
+                            "children": [
+                              {
+                                "name": "SideTitle",
+                                "kind": "Label",
+                                "ui": {
+                                  "text": "Библиотека",
+                                  "variant": "muted"
+                                }
+                              },
+                              {
+                                "name": "All",
+                                "kind": "Button",
+                                "script": "scripts/side.tdsl",
+                                "ui": {
+                                  "text": "Все игры",
+                                  "toggle": true,
+                                  "checked": true,
+                                  "variant": "flat",
+                                  "align": "left"
+                                }
+                              },
+                              {
+                                "name": "Installed",
+                                "kind": "Button",
+                                "script": "scripts/side.tdsl",
+                                "ui": {
+                                  "text": "Установленные",
+                                  "toggle": true,
+                                  "variant": "flat",
+                                  "align": "left"
+                                }
+                              },
+                              {
+                                "name": "Updates",
+                                "kind": "Button",
+                                "script": "scripts/side.tdsl",
+                                "ui": {
+                                  "text": "Обновления",
+                                  "toggle": true,
+                                  "variant": "flat",
+                                  "align": "left"
+                                }
+                              },
+                              {
+                                "name": "SideGap",
+                                "kind": "Spacer",
+                                "ui": {
+                                  "v_expand": true
+                                }
+                              },
+                              {
+                                "name": "Download",
+                                "kind": "ProgressBar",
+                                "script": "scripts/download.tdsl",
+                                "ui": {
+                                  "max": 100,
+                                  "value": 0
+                                }
+                              },
+                              {
+                                "name": "Install",
+                                "kind": "Button",
+                                "script": "scripts/download.tdsl",
+                                "ui": {
+                                  "text": "Загрузить выбранную",
+                                  "variant": "primary",
+                                  "tooltip": "Имитация загрузки"
+                                }
+                              },
+                              {
+                                "name": "Quit",
+                                "kind": "Button",
+                                "ui": {
+                                  "text": "Выход",
+                                  "variant": "danger",
+                                  "disabled": true
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Games",
+                        "kind": "ItemList",
+                        "script": "scripts/games.tdsl",
+                        "ui": {
+                          "item_w": 170,
+                          "item_h": 190,
+                          "h_sep": 12,
+                          "v_sep": 12,
+                          "h_expand": true,
+                          "v_expand": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Status",
+                    "kind": "Label",
+                    "ui": {
+                      "text": "Выберите игру",
+                      "variant": "muted",
+                      "overflow": "ellipsis"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Dialog",
+            "kind": "Popup",
+            "script": "scripts/dialog.tdsl",
+            "children": [
+              {
+                "name": "DialogBox",
+                "kind": "VBox",
+                "ui": {
+                  "v_sep": 12,
+                  "min_size": [
+                    380,
+                    0
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "DialogTitle",
+                    "kind": "Label",
+                    "ui": {
+                      "text": "Настройки",
+                      "variant": "title"
+                    }
+                  },
+                  {
+                    "name": "Sound",
+                    "kind": "CheckBox",
+                    "script": "scripts/dialog.tdsl",
+                    "ui": {
+                      "text": "Звук",
+                      "checked": true
+                    }
+                  },
+                  {
+                    "name": "Notify",
+                    "kind": "CheckBox",
+                    "script": "scripts/dialog.tdsl",
+                    "ui": {
+                      "text": "Уведомления об обновлениях"
+                    }
+                  },
+                  {
+                    "name": "VolLabel",
+                    "kind": "Label",
+                    "ui": {
+                      "text": "Громкость: 60"
+                    }
+                  },
+                  {
+                    "name": "Volume",
+                    "kind": "Slider",
+                    "script": "scripts/dialog.tdsl",
+                    "ui": {
+                      "min": 0,
+                      "max": 100,
+                      "step": 5,
+                      "value": 60
+                    }
+                  },
+                  {
+                    "name": "DialogButtons",
+                    "kind": "HBox",
+                    "ui": {
+                      "h_sep": 8
+                    },
+                    "children": [
+                      {
+                        "name": "DlgGap",
+                        "kind": "Spacer",
+                        "ui": {
+                          "h_expand": true
+                        }
+                      },
+                      {
+                        "name": "Close",
+                        "kind": "Button",
+                        "script": "scripts/dialog.tdsl",
+                        "ui": {
+                          "text": "Готово",
+                          "variant": "primary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Prefs",
+            "kind": "Dialog",
+            "script": "scripts/prefs.tdsl",
+            "ui": {
+              "text": "Параметры",
+              "ok_text": "Сохранить",
+              "cancel_text": "Отмена"
+            },
+            "children": [
+              {
+                "name": "PrefTabs",
+                "kind": "TabContainer",
+                "script": "scripts/prefs_widgets.tdsl",
+                "ui": {
+                  "items": [
+                    "Общие",
+                    "Звук",
+                    "О программе"
+                  ],
+                  "min_size": [
+                    560,
+                    340
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "PageGeneral",
+                    "kind": "VBox",
+                    "ui": {
+                      "v_sep": 12
+                    },
+                    "children": [
+                      {
+                        "name": "QualityRow",
+                        "kind": "HBox",
+                        "ui": {
+                          "h_sep": 12
+                        },
+                        "children": [
+                          {
+                            "name": "QualityLabel",
+                            "kind": "Label",
+                            "ui": {
+                              "text": "Качество",
+                              "valign": "middle",
+                              "min_size": [
+                                120,
+                                0
+                              ]
+                            }
+                          },
+                          {
+                            "name": "Quality",
+                            "kind": "OptionButton",
+                            "script": "scripts/prefs_widgets.tdsl",
+                            "ui": {
+                              "items": [
+                                "Низкое",
+                                "Среднее",
+                                "Высокое",
+                                "Ультра"
+                              ],
+                              "selected": 3,
+                              "h_expand": true
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name": "FpsRow",
+                        "kind": "HBox",
+                        "ui": {
+                          "h_sep": 12
+                        },
+                        "children": [
+                          {
+                            "name": "FpsLabel",
+                            "kind": "Label",
+                            "ui": {
+                              "text": "Лимит кадров",
+                              "valign": "middle",
+                              "min_size": [
+                                120,
+                                0
+                              ]
+                            }
+                          },
+                          {
+                            "name": "Fps",
+                            "kind": "SpinBox",
+                            "script": "scripts/prefs_widgets.tdsl",
+                            "ui": {
+                              "min": 15,
+                              "max": 240,
+                              "step": 15,
+                              "value": 60,
+                              "suffix": " к/с",
+                              "h_expand": true
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Sep1",
+                        "kind": "Separator"
+                      },
+                      {
+                        "name": "DiffLabel",
+                        "kind": "Label",
+                        "ui": {
+                          "text": "Сложность",
+                          "variant": "muted"
+                        }
+                      },
+                      {
+                        "name": "DiffRow",
+                        "kind": "HBox",
+                        "ui": {
+                          "h_sep": 18
+                        },
+                        "children": [
+                          {
+                            "name": "Easy",
+                            "kind": "RadioButton",
+                            "script": "scripts/prefs_widgets.tdsl",
+                            "ui": {
+                              "text": "Лёгкая"
+                            }
+                          },
+                          {
+                            "name": "Normal",
+                            "kind": "RadioButton",
+                            "script": "scripts/prefs_widgets.tdsl",
+                            "ui": {
+                              "text": "Обычная",
+                              "checked": true
+                            }
+                          },
+                          {
+                            "name": "Hard",
+                            "kind": "RadioButton",
+                            "script": "scripts/prefs_widgets.tdsl",
+                            "ui": {
+                              "text": "Сложная"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name": "AutoSave",
+                        "kind": "CheckBox",
+                        "ui": {
+                          "text": "Автосохранение",
+                          "checked": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "PageSound",
+                    "kind": "VBox",
+                    "ui": {
+                      "v_sep": 12
+                    },
+                    "children": [
+                      {
+                        "name": "MusicLabel",
+                        "kind": "Label",
+                        "ui": {
+                          "text": "Музыка"
+                        }
+                      },
+                      {
+                        "name": "Music",
+                        "kind": "Slider",
+                        "ui": {
+                          "min": 0,
+                          "max": 100,
+                          "step": 1,
+                          "value": 70
+                        }
+                      },
+                      {
+                        "name": "Sep2",
+                        "kind": "Separator"
+                      },
+                      {
+                        "name": "Busy",
+                        "kind": "HBox",
+                        "ui": {
+                          "h_sep": 12
+                        },
+                        "children": [
+                          {
+                            "name": "Spin",
+                            "kind": "Spinner",
+                            "ui": {
+                              "min_size": [
+                                28,
+                                28
+                              ],
+                              "v_size": "center"
+                            }
+                          },
+                          {
+                            "name": "BusyLabel",
+                            "kind": "Label",
+                            "ui": {
+                              "text": "Проверка аудиоустройств…",
+                              "variant": "muted",
+                              "valign": "middle"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "PageAbout",
+                    "kind": "HSplit",
+                    "ui": {
+                      "split": 0.6,
+                      "h_sep": 10
+                    },
+                    "children": [
+                      {
+                        "name": "Notes",
+                        "kind": "TextArea",
+                        "ui": {
+                          "text": "Заметки к релизу.\nВторая строка с длинным текстом, который переносится по словам.",
+                          "placeholder": "Заметки…"
+                        }
+                      },
+                      {
+                        "name": "Side2",
+                        "kind": "VBox",
+                        "ui": {
+                          "v_sep": 10
+                        },
+                        "children": [
+                          {
+                            "name": "Ratio",
+                            "kind": "AspectRatio",
+                            "ui": {
+                              "ratio": 1.6,
+                              "v_expand": true
+                            },
+                            "children": [
+                              {
+                                "name": "Cover",
+                                "kind": "ColorRect",
+                                "ui": {
+                                  "color": "#4f9dff",
+                                  "color2": "#a855f7"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "name": "Chips",
+                            "kind": "FlowBox",
+                            "ui": {
+                              "h_sep": 6,
+                              "v_sep": 6
+                            },
+                            "children": [
+                              {
+                                "name": "Chip1",
+                                "kind": "Button",
+                                "ui": {
+                                  "text": "Аркады",
+                                  "variant": "flat"
+                                }
+                              },
+                              {
+                                "name": "Chip2",
+                                "kind": "Button",
+                                "ui": {
+                                  "text": "Паззлы",
+                                  "variant": "flat"
+                                }
+                              },
+                              {
+                                "name": "Chip3",
+                                "kind": "Button",
+                                "ui": {
+                                  "text": "Приключения",
+                                  "variant": "flat"
+                                }
+                              },
+                              {
+                                "name": "Chip4",
+                                "kind": "Button",
+                                "ui": {
+                                  "text": "Гонки",
+                                  "variant": "flat"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "GameMenu",
+            "kind": "Menu",
+            "script": "scripts/gamemenu.tdsl",
+            "ui": {
+              "items": [
+                "Запустить\tEnter",
+                "-",
+                "[ ] В избранное",
+                "!Удалить",
+                "О игре…"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "theme": "game/themes/store.vide.json"
+}

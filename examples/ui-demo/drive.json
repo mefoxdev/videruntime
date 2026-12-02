@@ -1,0 +1,47 @@
+[
+  {"op": "wait", "frames": 30},
+  {"op": "shot", "file": "01-main.png"},
+
+  {"op": "click", "node": "PrefsButton"},
+  {"op": "wait", "frames": 10},
+  {"op": "shot", "file": "02-prefs-general.png"},
+
+  {"op": "click", "node": "Quality"},
+  {"op": "wait", "frames": 5},
+  {"op": "shot", "file": "03-dropdown.png"},
+  {"op": "click", "node": "Quality/list", "item": 4},
+  {"op": "wait", "frames": 5},
+  {"op": "click", "node": "Hard"},
+  {"op": "wait", "frames": 5},
+  {"op": "move", "node": "Fps"},
+  {"op": "wait", "frames": 5},
+  {"op": "shot", "file": "04-prefs-after-pick.png"},
+
+  {"op": "click", "node": "PrefTabs", "tab": 2},
+  {"op": "wait", "seconds": 0.4},
+  {"op": "shot", "file": "05-prefs-sound.png"},
+
+  {"op": "click", "node": "PrefTabs", "tab": 3},
+  {"op": "click", "node": "Notes"},
+  {"op": "key", "key": "a", "mods": ["ctrl"]},
+  {"op": "wait", "frames": 5},
+  {"op": "shot", "file": "06-prefs-about-selection.png"},
+
+  {"op": "click", "node": "Prefs/ok"},
+  {"op": "wait", "frames": 10},
+  {"op": "shot", "file": "07-toast.png"},
+
+  {"op": "wait", "seconds": 4},
+  {"op": "click", "node": "Games", "item": 2, "button": "right"},
+  {"op": "wait", "frames": 5},
+  {"op": "move", "node": "GameMenu", "item": 3},
+  {"op": "wait", "frames": 3},
+  {"op": "shot", "file": "08-context-menu.png"},
+  {"op": "key", "key": "escape"},
+
+  {"op": "click", "node": "Search"},
+  {"op": "type", "text": "зам"},
+  {"op": "wait", "frames": 5},
+  {"op": "shot", "file": "09-search.png"},
+  {"op": "quit"}
+]

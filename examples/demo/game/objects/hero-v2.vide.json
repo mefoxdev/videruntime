@@ -1,0 +1,48 @@
+{
+  "version": 6,
+  "type": "object",
+  "image_mode": "pixel",
+  "tile_size": 16,
+  "scene": {
+    "name": "hero-v2",
+    "kind": "Node",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "name": "Body",
+        "kind": "Body",
+        "x": 16,
+        "y": 16,
+        "script": "scripts/hero.tdsl",
+        "body": {
+          "script": true,
+          "physics": true
+        },
+        "children": [
+          {
+            "name": "Collider",
+            "kind": "Collider",
+            "x": 8,
+            "y": 8,
+            "shape": {
+              "type": "rect",
+              "w": 16,
+              "h": 16
+            }
+          }
+        ]
+      },
+      {
+        "name": "hero",
+        "kind": "Sprite",
+        "x": 24,
+        "y": 24,
+        "w": 16,
+        "h": 16,
+        "color": "#8a8f9c",
+        "texture": "assets/hero.png"
+      }
+    ]
+  }
+}

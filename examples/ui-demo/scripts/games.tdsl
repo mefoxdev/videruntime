@@ -1,0 +1,48 @@
+# Каталог игр: список ItemList строится из списка TrueDSL.
+# Каждый элемент — [название, описание, картинка].
+var catalog = []
+var shown = []
+
+to fill(query)
+	clear shown
+	for each g in catalog
+		if query is "" or query in lower(g[1])
+			add g to shown
+	self.items = shown
+	var st = find("Status")
+	st.text = "Найдено игр: {shown.length}"
+
+when start
+	add ["Star Runner", "Аркада · 12 МБ", "assets/star.png"] to catalog
+	add ["Cube Garden", "Головоломка · 8 МБ", "assets/cube.png"] to catalog
+	add ["Rocket Mail", "Симулятор · 41 МБ", "assets/rocket.png"] to catalog
+	add ["Deep Wave", "Приключение · 120 МБ", "assets/wave.png"] to catalog
+	add ["Leaf & Co", "Градостроитель · 33 МБ", "assets/leaf.png"] to catalog
+	add ["Bolt Arena", "Экшен · 76 МБ", "assets/bolt.png"] to catalog
+	add ["Moon Keeper", "Рогалик · 18 МБ", "assets/moon.png"] to catalog
+	add ["Gem Quest", "Платформер · 25 МБ", "assets/gem.png"] to catalog
+	add ["Старый замок", "Ролевая игра · 210 МБ", "assets/cube.png"] to catalog
+	add ["Ночной поезд", "Детектив · 64 МБ", "assets/moon.png"] to catalog
+	add ["Пиксельный сад", "Головоломка · 6 МБ", "assets/leaf.png"] to catalog
+	add ["Гонка по льду", "Гонки · 52 МБ", "assets/wave.png"] to catalog
+	repeat 4 times
+		add ["Демо {catalog.length + 1}", "Тест прокрутки · 1 МБ", "assets/gem.png"] to catalog
+	fill("")
+
+when message "filter"
+	fill(lower(value))
+
+when item selected
+	var g = shown[self.selected]
+	var st = find("Status")
+	st.text = "Выбрано: {g[1]} — {g[2]}"
+
+when item activated
+	var g = shown[self.selected]
+	var st = find("Status")
+	st.text = "Запуск: {g[1]}…"
+	print "launch {g[1]}"
+
+when context
+	var m = find("GameMenu")
+	m.visible = yes

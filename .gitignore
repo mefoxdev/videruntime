@@ -1,0 +1,5 @@
+/vide-run
+/project.vide.json
+/dist/
+/out/
+*.test

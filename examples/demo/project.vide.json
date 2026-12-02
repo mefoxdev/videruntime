@@ -1,0 +1,95 @@
+{
+  "version": 5,
+  "type": "scene",
+  "image_mode": "pixel",
+  "tile_size": 16,
+  "map": "game/maps/world.vide.json",
+  "view": {
+    "w": 320,
+    "h": 180
+  },
+  "tick_rate": 60,
+  "scene": {
+    "name": "Demo",
+    "kind": "Node",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "name": "hero",
+        "kind": "Sprite",
+        "x": 64,
+        "y": 104,
+        "w": 16,
+        "h": 16,
+        "color": "#4f9dff",
+        "texture": "assets/hero.png",
+        "tag": "player",
+        "script": "scripts/hero.tdsl"
+      },
+      {
+        "name": "coin",
+        "kind": "Sprite",
+        "x": 120,
+        "y": 100,
+        "w": 8,
+        "h": 8,
+        "color": "#f0dc4a",
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "Score",
+        "kind": "Text",
+        "x": 6,
+        "y": 6,
+        "w": 120,
+        "h": 14,
+        "color": "#e2e5ec",
+        "script": "scripts/score.tdsl",
+        "text": "Coins: 0 of 1",
+        "font_size": 10
+      },
+      {
+        "name": "Star",
+        "kind": "Sprite",
+        "x": 260,
+        "y": 20,
+        "w": 8,
+        "h": 8,
+        "color": "#f0dc4a",
+        "texture": "assets/coin.png",
+        "tag": "danger",
+        "template": true
+      },
+      {
+        "name": "Bonus",
+        "kind": "Instance",
+        "x": 150,
+        "y": 30,
+        "ref": "game/objects/pair.vide.json"
+      },
+      {
+        "name": "coin2",
+        "kind": "Instance",
+        "x": 29,
+        "y": 96,
+        "ref": "game/objects/coin.vide.json"
+      },
+      {
+        "name": "hero-v2",
+        "kind": "Instance",
+        "x": -16,
+        "y": 96,
+        "ref": "game/objects/hero-v2.vide.json"
+      },
+      {
+        "name": "hero-v3",
+        "kind": "Instance",
+        "x": 81,
+        "y": 61,
+        "ref": "game/objects/hero-v3.vide.json"
+      }
+    ]
+  }
+}

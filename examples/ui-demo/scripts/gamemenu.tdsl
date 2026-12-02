@@ -1,0 +1,6 @@
+when item activated
+	var st = find("Status")
+	var txt = self.items[self.selected]
+	st.text = "Меню: {txt}"
+	if self.selected is 5
+		show toast "Игра: описание ещё не написано"

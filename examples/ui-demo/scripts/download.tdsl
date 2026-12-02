@@ -1,0 +1,17 @@
+var running = no
+
+when click
+	if name is "Install"
+		running = yes
+		self.disabled = yes
+
+when update
+	if name is "Download"
+		var inst = find("Install")
+		if inst.disabled
+			self.value += 0.6
+			if self.value >= 100
+				self.value = 0
+				inst.disabled = no
+				var st = find("Status")
+				st.text = "Загрузка завершена"
