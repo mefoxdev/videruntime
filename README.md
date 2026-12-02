@@ -88,6 +88,14 @@ an `*animation2d.Player` implementing `ebiten.Game`; you can also call its
 
 ## License
 
-ViDe Runtime is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+ViDe Runtime source code is Copyright © 2026 mefoxdev and licensed under the
+[GNU Affero General Public License v3.0 only](LICENSE). It was extracted from
+[ViDe2D](https://github.com/mefoxdev/ViDe2D) at commit
+`e2dde8c8134241fbd557bacce9aca4606f71962b` (previously GPLv3).
 Applications that incorporate the runtime must comply with the AGPLv3; review
 its terms before integrating the library into a project.
+
+The bundled Noto Sans font retains its [SIL OFL 1.1 license](internal/uifont/fonts/OFL.txt).
+External Go modules retain their own licenses; see [third-party notices](THIRD_PARTY.md).
+The provenance and licensing of binary demo assets in `examples/` should be
+confirmed before redistributing them separately.
