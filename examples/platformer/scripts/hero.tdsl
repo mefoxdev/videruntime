@@ -3,7 +3,6 @@
 shared coins = 0
 shared deaths = 0
 shared finished = no
-shared cam_x = 160
 
 var speed = 90
 var gravity = 650
@@ -53,8 +52,7 @@ when update
 	if y > 260
 		die()
 	# камера: по горизонтали за героем, но не за краями уровня
-	cam_x = clamp(x + 8, 160, level_end - 160)
-	camera_to(cam_x, 90)
+	camera_to(clamp(x + 8, 160, level_end - 160), 90)
 
 when touch "coin"
 	destroy other

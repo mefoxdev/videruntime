@@ -1,4 +1,4 @@
-# hud.tdsl — счётчик монет и время; финиш
+# hud.tdsl — счётчик монет и время (Label в Canvas, прибит якорем к левому верхнему углу)
 
 var total = 0
 var t = 0
@@ -9,12 +9,12 @@ when start
 when update
 	if not finished
 		t += 1 per second
-	x = cam_x - 156
-	if not finished
 		text = "Монеты: {coins}/{total}   Время: {floor(t)} с   Падений: {deaths}"
 
 when message "win"
-	text = "ФИНИШ!  Монеты: {coins}/{total}  Время: {round(t)} с  —  Enter: ещё раз"
+	var banner = find("banner")
+	banner.text = "ФИНИШ!\nМонеты: {coins}/{total}   Время: {round(t)} с\nEnter — ещё раз"
+	banner.visible = yes
 
 when key enter pressed
 	if finished

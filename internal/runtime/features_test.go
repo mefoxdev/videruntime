@@ -235,6 +235,14 @@ func TestPlatformerExampleCanBeFinished(t *testing.T) {
 		pump(t, s, 1)
 		in.Release("space")
 		if v, _ := w.scripts.eng.Shared("finished"); v.IsTrue() {
+			// Enter starts the level again
+			in.Release("right")
+			pump(t, s, 5)
+			in.Press("enter")
+			pump(t, s, 3)
+			if s.Sim.World == w || s.Sim.World.Avatar(LocalPlayer) == nil {
+				t.Fatal("Enter did not restart the level")
+			}
 			if len(sink.msgs) > 0 {
 				t.Fatalf("log:\n%s", sink.all())
 			}
