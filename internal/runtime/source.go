@@ -7,6 +7,7 @@ import (
 	"github.com/mefoxdev/vide-formats/project"
 	"github.com/mefoxdev/vide-formats/projfs"
 	"github.com/mefoxdev/vide-formats/scene"
+	"github.com/mefoxdev/vide-formats/vimg"
 )
 
 // Limits for what a project may make the runtime do.
@@ -23,8 +24,9 @@ type Source struct {
 	Root string
 	// Main is the project path of the main scene (the one the game started
 	// with), "" if unknown. "go to scene" can reach it by the name "main".
-	Main string
-	docs map[string]*scene.Scene
+	Main  string
+	docs  map[string]*scene.Scene
+	vimgs map[string]*vimg.Doc // see Vimg (anim.go)
 }
 
 // NewSource returns a source for the project folder root.

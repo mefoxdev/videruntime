@@ -90,6 +90,15 @@ type World struct {
 	Optimized bool
 	// Input is the keyboard state scripts read; nil without scripts.
 	Input Input
+	// Light is how dark the scene is (light.go); the lights are on the entities.
+	Light Lighting
+	// Viewer is the player whose camera CamX, CamY show (0 = the local view of
+	// a game without players); see camera.go.
+	Viewer int
+
+	cams    map[int]*camState // cameras by player (0 = the local view)
+	players *playerTable      // the players of a network game (players.go), nil otherwise
+	camSig  string            // the cameras the chunks were last synced for
 
 	src         *Source
 	opts        Options
@@ -159,7 +168,7 @@ func NewWorld(src *Source, sc *scene.Scene, opts Options) (*World, error) {
 	}
 	w := &World{
 		Name: sc.Root.Name, TileSize: sc.TileSize, ViewW: sc.ViewW, ViewH: sc.ViewH,
-		TickRate: sc.TickRate, ImageMode: sc.ImageMode,
+		TickRate: sc.TickRate, ImageMode: sc.ImageMode, Light: Lighting{DarkColor: defaultDarkColor},
 		src: src, opts: opts, scene: sc, chunks: map[ChunkKey]*chunkUnit{}, byID: map[int]*Entity{}, asleepByID: map[int]*Entity{},
 	}
 	if opts.Scripts {
@@ -315,9 +324,11 @@ func (w *World) expand(n *scene.Node, ox, oy int, parent *Entity, depth int, sta
 	if props != n && props.Tag != "" && props.Tag != n.Tag {
 		e.Tags = append(e.Tags, props.Tag)
 	}
+	e.node, e.animIdx, e.LightColor, e.homeX, e.homeY = n, -1, defaultLightColor, float64(x), float64(y)
 	switch props.Kind {
 	case scene.KindSprite:
 		e.W, e.H, e.Color, e.Texture = float64(props.W), float64(props.H), props.Color, props.Texture
+		w.startDefaultAnim(e)
 	case scene.KindText:
 		e.W, e.H, e.Color, e.Text, e.FontSize = float64(props.W), float64(props.H), props.Color, props.Text, props.FontSize
 	}
@@ -423,7 +434,7 @@ func (w *World) LoadChunk(cx, cy int) error {
 	}
 	u.ents, u.loaded = ents, true
 	w.wake(u) // the sleepers' state goes into the chunk state before it is applied
-	u.state.restore(ents)
+	u.state.restore(ents, w.src)
 	for _, e := range ents {
 		w.refreshKind(e) // restored tags may differ from the node's
 	}
@@ -462,14 +473,28 @@ func (w *World) ChunkState(cx, cy int) *ChunkState {
 	return nil
 }
 
-// UpdateChunks applies the radius policy: chunks that touch the view grown by
-// radius chunks are loaded, all others are unloaded.
+// UpdateChunks applies the radius policy: chunks that touch a view grown by
+// radius chunks are loaded, all others are unloaded. Every camera counts (in
+// a network game each player has one), so the world is loaded around every
+// player.
 func (w *World) UpdateChunks(radius int) error {
 	size := w.TileSize * scene.ChunkTiles
-	x0, y0 := floorDiv(w.CamX, size)-radius, floorDiv(w.CamY, size)-radius
-	x1, y1 := floorDiv(w.CamX+w.ViewW-1, size)+radius, floorDiv(w.CamY+w.ViewH-1, size)+radius
+	type rect struct{ x0, y0, x1, y1 int }
+	var rs []rect
+	for _, c := range w.viewCorners() {
+		rs = append(rs, rect{floorDiv(c[0], size) - radius, floorDiv(c[1], size) - radius,
+			floorDiv(c[0]+w.ViewW-1, size) + radius, floorDiv(c[1]+w.ViewH-1, size) + radius})
+	}
+	in := func(k ChunkKey) bool {
+		for _, r := range rs {
+			if k.X >= r.x0 && k.X <= r.x1 && k.Y >= r.y0 && k.Y <= r.y1 {
+				return true
+			}
+		}
+		return false
+	}
 	for _, k := range w.order {
-		if k.X >= x0 && k.X <= x1 && k.Y >= y0 && k.Y <= y1 {
+		if in(k) {
 			if err := w.LoadChunk(k.X, k.Y); err != nil {
 				return err
 			}
@@ -482,10 +507,11 @@ func (w *World) UpdateChunks(radius int) error {
 
 // syncChunks runs the policy when the camera changed since the last run.
 func (w *World) syncChunks() error {
-	if len(w.order) == 0 || (w.synced && w.syncCamX == w.CamX && w.syncCamY == w.CamY) {
+	sig := w.camSignature()
+	if len(w.order) == 0 || (w.synced && w.syncCamX == w.CamX && w.syncCamY == w.CamY && w.camSig == sig) {
 		return nil
 	}
-	w.synced, w.syncCamX, w.syncCamY = true, w.CamX, w.CamY
+	w.synced, w.syncCamX, w.syncCamY, w.camSig = true, w.CamX, w.CamY, sig
 	return w.UpdateChunks(w.opts.ChunkRadius)
 }
 
@@ -558,6 +584,8 @@ func (w *World) Step() error {
 		w.ui.endStep()
 	}
 	w.Each(func(e *Entity) { e.fresh = false })
+	w.advanceAnims()
+	w.updateCameras()
 	w.flushSpawns()
 	w.flushDestroyed()
 	if w.Input != nil {

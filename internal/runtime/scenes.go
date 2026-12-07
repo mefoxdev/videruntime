@@ -152,6 +152,10 @@ func (w *World) Next(req *SceneRequest) (*World, error) {
 		return nil, err
 	}
 	nw.rel = rel
+	if w.players != nil {
+		nw.adoptPlayers(w.players)
+		nw.Viewer = w.Viewer
+	}
 	if req.Restart {
 		opts.mixer.StopAll()
 	}

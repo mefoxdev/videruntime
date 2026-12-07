@@ -33,6 +33,9 @@ const (
 	PropOnWall    // read-only: ... by a wall
 	PropOnCeiling // read-only: ... by a ceiling
 	PropZ         // height above the ground plane (3D); a 2D world just keeps it
+	PropAnimation // the .vimg animation that plays ("" = frame 0)
+	PropLight     // radius of the light the object gives, pixels (0 = none)
+	PropLightColor
 )
 
 var propByName = map[string]Prop{
@@ -40,6 +43,7 @@ var propByName = map[string]Prop{
 	"visible": PropVisible, "image": PropImage, "tint": PropTint, "flip": PropFlip,
 	"layer": PropLayer, "tag": PropTag, "name": PropName, "text": PropText, "font_size": PropFontSize,
 	"on_floor": PropOnFloor, "on_wall": PropOnWall, "on_ceiling": PropOnCeiling, "z": PropZ,
+	"animation": PropAnimation, "light": PropLight, "light_color": PropLightColor,
 }
 
 // propKind is the type each property holds.
@@ -48,6 +52,7 @@ var propKind = [...]Kind{
 	PropVisible: KBool, PropImage: KText, PropTint: KText, PropFlip: KBool,
 	PropLayer: KNum, PropTag: KText, PropName: KText, PropText: KText, PropFontSize: KNum,
 	PropOnFloor: KBool, PropOnWall: KBool, PropOnCeiling: KBool, PropZ: KNum,
+	PropAnimation: KText, PropLight: KNum, PropLightColor: KText,
 }
 
 // Soft properties belong to UI nodes (docs/ui.md). They are only reachable
@@ -139,6 +144,27 @@ type Players interface {
 	PlayerKey(player int, name string, state tdsl.KeyState) bool
 	// PlayerIDs lists the players in the game, in the order they joined.
 	PlayerIDs() []int
+}
+
+// Lighting is an optional part of a Host: how dark the scene is (the lights
+// themselves are the properties "light" and "light_color" of objects).
+type Lighting interface {
+	// SetDarkness sets the darkness, 0 (day) to 1 (pitch black), and, when col
+	// is not "", the color of the dark.
+	SetDarkness(amount float64, col string) error
+	Darkness() float64
+}
+
+// Camera is an optional part of a Host: what part of the world the view shows.
+// In a network game every player has their own camera: camera_follow(obj)
+// moves the camera of the player that owns obj (of the local view if nobody
+// owns it), camera_to moves the camera of the player that owns the calling
+// object.
+type Camera interface {
+	// CameraFollow keeps the view centered on obj from now on.
+	CameraFollow(self, obj ObjID) error
+	// CameraTo stops following and puts the center of the view at (x, y).
+	CameraTo(self ObjID, x, y float64) error
 }
 
 // ErrGone is returned by a Host when the object no longer exists (TD303).

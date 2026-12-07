@@ -37,9 +37,10 @@ const (
 	FormatWAV ClipFormat = iota
 	FormatOGG
 	FormatMP3
+	FormatVTune // a Vtune song (.vtune), synthesized when it starts (vtune.go)
 )
 
-func (f ClipFormat) String() string { return [...]string{"wav", "ogg", "mp3"}[f] }
+func (f ClipFormat) String() string { return [...]string{"wav", "ogg", "mp3", "vtune"}[f] }
 
 // Clip is a sound file that was read and checked: the encoded bytes, decoded
 // only while they play.
@@ -138,10 +139,10 @@ func NewSounds(src *Source) *Sounds {
 	return &Sounds{src: src, cache: map[string]*Clip{}, failed: map[string]failedSound{}, now: time.Now}
 }
 
-var soundExts = []string{".wav", ".ogg", ".mp3"}
+var soundExts = []string{".wav", ".ogg", ".mp3", ".vtune"}
 
 // candidates lists the project files a script name can mean: a name with a
-// known extension is itself; one without ("theme") may be .wav, .ogg or .mp3.
+// known extension is itself; one without ("theme") may be .wav, .ogg, .mp3 or .vtune.
 // A bare file name lives in assets/, a name with "/" is a project path, as with images.
 func soundCandidates(name string) ([]string, error) {
 	if name == "" || len(name) > 255 || strings.ContainsAny(name, "\x00\\") {
@@ -243,6 +244,8 @@ func (s *Sounds) load(name string) (*Clip, error) {
 			c.Format = FormatOGG
 		case ".mp3":
 			c.Format = FormatMP3
+		case ".vtune":
+			c.Format = FormatVTune
 		}
 		if err := checkClip(c); err != nil {
 			return nil, err
@@ -262,6 +265,8 @@ func DecodeClip(c *Clip, sampleRate int) (stream io.ReadSeeker, err error) {
 	}()
 	r := bytes.NewReader(c.Data)
 	switch c.Format {
+	case FormatVTune:
+		return decodeVTune(c, sampleRate)
 	case FormatOGG:
 		return vorbis.DecodeWithSampleRate(sampleRate, r)
 	case FormatMP3:
@@ -273,6 +278,9 @@ func DecodeClip(c *Clip, sampleRate int) (stream io.ReadSeeker, err error) {
 // checkClip makes sure the file is a sound the decoders understand: it opens
 // the stream and reads the first bytes.
 func checkClip(c *Clip) error {
+	if c.Format == FormatVTune {
+		return checkVTune(c)
+	}
 	st, err := DecodeClip(c, 44100)
 	if err != nil {
 		return fmt.Errorf("это не звук в формате %s или файл повреждён", c.Format)
@@ -307,7 +315,7 @@ func newMixer(src *Source, a Audio, log func(string)) *Mixer {
 
 func soundError(kind, name string, err error) error {
 	return &vm.HostError{Code: vm.CodeBadFile, Message: "Не удалось взять " + kind + " «" + name + "»: " + err.Error() + ".",
-		Hint: "Звуки лежат в папке assets: например play sound \"coin.wav\". Подходят файлы .wav, .ogg и .mp3."}
+		Hint: "Звуки лежат в папке assets: например play sound \"coin.wav\". Подходят файлы .wav, .ogg, .mp3 и песни Vtune (.vtune)."}
 }
 
 // PlaySound plays a sound effect; beyond MaxSounds at once it is skipped.

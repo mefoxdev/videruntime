@@ -6,6 +6,9 @@ separately rather than vendored in this source repository.
 
 - [`github.com/mefoxdev/vide-formats`](https://github.com/mefoxdev/vide-formats):
   LGPL-3.0-or-later. Its own `LICENSE` and `COPYING` files apply.
+- `internal/vtsynth`: the synthesizer of the Vtune editor
+  (`github.com/mefoxdev/vtune`, `internal/synth`, commit `0e80ead`), by the
+  same author, copied so that games play `.vtune` songs exactly as the editor.
 - [Ebitengine](https://github.com/hajimehoshi/ebiten): Apache-2.0; retain its
   `LICENSE` and `NOTICE.md` when distributing binaries.
 - [Oto](https://github.com/ebitengine/oto), `hideconsole`, `purego`, and

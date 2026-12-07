@@ -31,6 +31,10 @@ type EntityState struct {
 	Angle, Layer          float64
 	Color                 color.RGBA
 	Texture, Text         string
+	Anim                  string
+	AnimTick              uint64
+	Light                 float64
+	LightColor            color.RGBA
 	FontSize              int
 	Tags                  []string
 	// Behavior is what a Stateful behavior returned from SnapshotState (for a
@@ -42,6 +46,7 @@ func snapshotEntity(e *Entity) *EntityState {
 	st := &EntityState{
 		X: e.X, Y: e.Y, Z: e.Z, PrevX: e.PrevX, PrevY: e.PrevY, W: e.W, H: e.H, Visible: e.Visible, Flip: e.Flip,
 		Angle: e.Angle, Layer: e.Layer, Color: e.Color, Texture: e.Texture, Text: e.Text, FontSize: e.FontSize,
+		Anim: e.Anim, AnimTick: e.AnimTick, Light: e.Light, LightColor: e.LightColor,
 		Tags: append([]string(nil), e.Tags...),
 	}
 	if b, ok := e.Behavior.(Stateful); ok {
@@ -50,10 +55,19 @@ func snapshotEntity(e *Entity) *EntityState {
 	return st
 }
 
-func restoreEntity(e *Entity, st *EntityState) {
+func restoreEntity(e *Entity, st *EntityState, src *Source) {
 	e.X, e.Y, e.Z, e.PrevX, e.PrevY, e.W, e.H = st.X, st.Y, st.Z, st.PrevX, st.PrevY, st.W, st.H
 	e.Visible, e.Flip, e.Angle, e.Layer, e.Color = st.Visible, st.Flip, st.Angle, st.Layer, st.Color
 	e.Texture, e.Text, e.FontSize = st.Texture, st.Text, st.FontSize
+	e.Anim, e.AnimTick, e.animIdx = st.Anim, st.AnimTick, -1
+	e.Light, e.LightColor = st.Light, st.LightColor
+	if d := src.Vimg(e.Texture); d != nil && e.Anim != "" {
+		for i, a := range d.Anims {
+			if a.Name == e.Anim {
+				e.animIdx = i
+			}
+		}
+	}
 	e.Tags = append([]string(nil), st.Tags...)
 	e.fresh = false // a continuation, not a new object
 	if b, ok := e.Behavior.(Stateful); ok && st.Behavior != nil {
@@ -71,10 +85,10 @@ func (s *ChunkState) save(ents []*Entity) {
 }
 
 // restore applies saved state to freshly created entities, then forgets it.
-func (s *ChunkState) restore(ents []*Entity) {
+func (s *ChunkState) restore(ents []*Entity, src *Source) {
 	for _, e := range ents {
 		if st := s.Entities[e.key]; st != nil {
-			restoreEntity(e, st)
+			restoreEntity(e, st, src)
 		}
 	}
 	clear(s.Entities)

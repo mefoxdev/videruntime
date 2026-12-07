@@ -1,5 +1,7 @@
 package runtime
 
+import "sort"
+
 // Input is the keyboard state the scripts see (reference.md section 5: the
 // keys left, right, up, down, space, enter, escape, shift, ctrl, a..z and
 // other keys by their quoted name such as "1").
@@ -54,6 +56,19 @@ func (s *InputState) Pressed(key string) bool { return s.pressed[key] }
 
 // Released reports whether the key went up since the last step.
 func (s *InputState) Released(key string) bool { return s.released[key] }
+
+// Edges lists the keys that went down and up since the last Advance, sorted.
+func (s *InputState) Edges() (down, up []string) {
+	for k := range s.pressed {
+		down = append(down, k)
+	}
+	for k := range s.released {
+		up = append(up, k)
+	}
+	sort.Strings(down)
+	sort.Strings(up)
+	return down, up
+}
 
 // Advance forgets the edges; held keys and buttons stay held.
 func (s *InputState) Advance() {

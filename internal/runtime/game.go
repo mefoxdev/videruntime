@@ -19,23 +19,22 @@ import (
 // Game is the Ebitengine front end: it feeds real elapsed time to the
 // simulation in Update and draws the world in Draw. It holds no game rules.
 type Game struct {
-	Sim     *Sim
-	images  *Images
-	view    *ebiten.Image // offscreen, ViewW x ViewH
-	tex     map[string]*ebiten.Image
-	face    *text.GoTextFaceSource
-	faces   map[int]*text.GoTextFace
-	last    time.Time
-	scale   float64 // device scale factor, for Layout
-	scrW    int     // size of the window in layout pixels, as of the last Layout
-	scrH    int
-	drawBuf []*Entity // reused by drawWorld
+	Sim *Sim
+	*renderer
+	view  *ebiten.Image // offscreen, ViewW x ViewH
+	last  time.Time
+	scale float64 // device scale factor, for Layout
+	scrW  int     // size of the window in layout pixels, as of the last Layout
+	scrH  int
 
 	uiR      *UIRenderer
 	uiPrev   bool            // the pointer was down in the previous frame
 	uiOwns   bool            // the current press belongs to the UI: the game does not see it
 	uiMasked map[string]bool // game keys the UI used and that stay hidden until released
 	t0       time.Time
+
+	// server is the game server when the game runs as one (NewHostGame)
+	server *Server
 
 	// the drive tool (drive.go); nil in a normal run
 	drive       *Driver
@@ -46,15 +45,57 @@ type Game struct {
 
 // NewGame prepares a game for a loaded world.
 func NewGame(w *World, src *Source) *Game {
+	return &Game{
+		Sim: NewSim(w), renderer: newRenderer(src), scale: 1,
+		uiR: NewUIRenderer(), uiMasked: map[string]bool{}, t0: time.Now(),
+	}
+}
+
+// NewHostGame runs the game as a server on this computer: the player at the
+// keyboard joins it as LocalPlayer, and others can join over the network once
+// Listen is called (see Server). root is the project folder.
+func NewHostGame(w *World, src *Source, root string, logf func(string)) (*Game, error) {
+	s, err := NewServer(w, root, true, logf)
+	if err != nil {
+		return nil, err
+	}
+	g := NewGame(w, src)
+	g.Sim, g.server = s.Sim, s
+	return g, nil
+}
+
+// Server is the game server of a game made by NewHostGame, nil otherwise.
+func (g *Game) Server() *Server { return g.server }
+
+// localInput is where the keyboard and mouse of this computer go: the input
+// of the local player in a game with players, the world's input otherwise.
+func (g *Game) localInput() (*InputState, bool) {
+	w := g.Sim.World
+	if w.players != nil {
+		in := w.PlayerInput(w.Viewer)
+		return in, in != nil
+	}
+	in, ok := w.Input.(*InputState)
+	return in, ok
+}
+
+// renderer draws entities: the part of drawing that a local game and the
+// client of a network game share. It is presentation only.
+type renderer struct {
+	images  *Images
+	tex     map[string]*ebiten.Image
+	face    *text.GoTextFaceSource
+	faces   map[int]*text.GoTextFace
+	drawBuf []*Entity
+	lights  lightPass
+}
+
+func newRenderer(src *Source) *renderer {
 	face, err := text.NewGoTextFaceSource(bytes.NewReader(goregular.TTF))
 	if err != nil {
 		log.Fatal(err)
 	}
-	return &Game{
-		Sim: NewSim(w), images: NewImages(src), tex: map[string]*ebiten.Image{},
-		face: face, faces: map[int]*text.GoTextFace{}, scale: 1,
-		uiR: NewUIRenderer(), uiMasked: map[string]bool{}, t0: time.Now(),
-	}
+	return &renderer{images: NewImages(src), tex: map[string]*ebiten.Image{}, face: face, faces: map[int]*text.GoTextFace{}}
 }
 
 // Run opens the window and runs the game until it is closed.
@@ -78,6 +119,9 @@ func (g *Game) Run() error {
 // runs the game inside its own window (Game used as an ebiten.Game without
 // Run) must call it. It is safe to call more than once.
 func (g *Game) Close() error {
+	if g.server != nil {
+		g.server.Close()
+	}
 	w := g.Sim.World
 	err := w.Flush()
 	w.StopSound()
@@ -109,7 +153,7 @@ func (g *Game) Update() error {
 	} else if ui := w.UI(); ui != nil {
 		res = g.updateUI(ui)
 	}
-	if in, ok := w.Input.(*InputState); ok && g.drive == nil {
+	if in, ok := g.localInput(); ok && g.drive == nil {
 		if res.WantsText {
 			releaseKeys(in) // a text field is typing: the game's keys stay still
 		} else {
@@ -123,6 +167,10 @@ func (g *Game) Update() error {
 		dt = now.Sub(g.last)
 	}
 	g.last = now
+	if g.server != nil {
+		_, err := g.server.Update(dt)
+		return err
+	}
 	_, err := g.Sim.Update(dt)
 	return err
 }
@@ -180,15 +228,23 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 func (g *Game) drawWorld(dst *ebiten.Image, alpha float64) {
 	w := g.Sim.World
-	pixel := w.ImageMode != scene.ImageNormal
+	g.drawBuf = w.DrawList(g.drawBuf)
+	g.drawEntities(dst, g.drawBuf, w.CamX, w.CamY, alpha, w.ImageMode != scene.ImageNormal)
+	if w.Light.Darkness > 0 {
+		g.lights.collect(w.Each)
+		g.drawLights(dst, w.Light, w.CamX, w.CamY, alpha)
+	}
+}
+
+// drawEntities draws list (in draw order) into dst seen from camera (camX, camY).
+func (g *renderer) drawEntities(dst *ebiten.Image, list []*Entity, camX, camY int, alpha float64, pixel bool) {
 	filter := ebiten.FilterLinear
 	if pixel {
 		filter = ebiten.FilterNearest
 	}
-	g.drawBuf = w.DrawList(g.drawBuf)
-	for _, e := range g.drawBuf {
+	for _, e := range list {
 		x, y := e.Lerp(alpha)
-		x, y = x-float64(w.CamX), y-float64(w.CamY)
+		x, y = x-float64(camX), y-float64(camY)
 		if pixel {
 			x, y = math.Round(x), math.Round(y) // whole-pixel placement
 		}
@@ -201,13 +257,13 @@ func (g *Game) drawWorld(dst *ebiten.Image, alpha float64) {
 	}
 }
 
-func (g *Game) drawSprite(dst *ebiten.Image, e *Entity, x, y float64, filter ebiten.Filter) {
+func (g *renderer) drawSprite(dst *ebiten.Image, e *Entity, x, y float64, filter ebiten.Filter) {
 	if e.W <= 0 || e.H <= 0 {
 		return
 	}
 	col := e.Color
 	if e.Texture != "" {
-		if img := g.texture(e.Texture); img != nil {
+		if img := g.textureFrame(e.Texture, e.Frame); img != nil {
 			b := img.Bounds()
 			op := &ebiten.DrawImageOptions{Filter: filter} // pixel mode: nearest sampling, rotated too
 			op.GeoM = drawGeoFlip(float64(b.Dx()), float64(b.Dy()), e.W, e.H, x, y, e.Angle, e.Flip)
@@ -232,7 +288,7 @@ func pixelImage() *ebiten.Image {
 	return white
 }
 
-func (g *Game) drawText(dst *ebiten.Image, e *Entity, x, y float64) {
+func (g *renderer) drawText(dst *ebiten.Image, e *Entity, x, y float64) {
 	size := min(max(e.FontSize, 1), 256) // the cache key is the clamped size
 	f := g.faces[size]
 	if f == nil {
@@ -251,7 +307,7 @@ func (g *Game) drawText(dst *ebiten.Image, e *Entity, x, y float64) {
 }
 
 // texture returns the GPU image for rel, or nil if it cannot be loaded.
-func (g *Game) texture(rel string) *ebiten.Image {
+func (g *renderer) texture(rel string) *ebiten.Image {
 	if t, ok := g.tex[rel]; ok {
 		return t
 	}

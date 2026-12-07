@@ -59,26 +59,41 @@ type Entity struct {
 	Tags []string
 	// Positions are fractional: a script may move an object by 0.5 pixels per
 	// step. Pixel mode rounds only when drawing.
-	X, Y     float64 // current position
-	Z        float64 // height (3D); a 2D world keeps it for scripts and does not draw it
-	PrevX    float64 // position at the previous step, for render interpolation
-	PrevY    float64
-	W, H     float64
-	Visible  bool
-	Flip     bool    // mirrored horizontally
-	Angle    float64 // degrees, rotation around the center of the object
-	Layer    float64 // draw order: higher is drawn on top (see DrawOrder)
-	Color    color.RGBA
-	Texture  string // project-relative PNG path, "" for a plain color rectangle
-	Text     string
-	FontSize int
-	Script   string // project-relative .tdsl path
-	Parent   *Entity
-	Children []*Entity // in scene-tree order
-	Behavior Behavior
-	ui       *uilayout.Node // the layout node of a UI entity (nil for other kinds)
+	X, Y    float64 // current position
+	Z       float64 // height (3D); a 2D world keeps it for scripts and does not draw it
+	PrevX   float64 // position at the previous step, for render interpolation
+	PrevY   float64
+	W, H    float64
+	Visible bool
+	Flip    bool    // mirrored horizontally
+	Angle   float64 // degrees, rotation around the center of the object
+	Layer   float64 // draw order: higher is drawn on top (see DrawOrder)
+	Color   color.RGBA
+	Texture string // project-relative PNG or .vimg path, "" for a plain color rectangle
+	// Anim is the animation of a .vimg texture that plays ("" = none: frame 0),
+	// started at step AnimTick; Frame is the frame shown in this step (anim.go).
+	Anim     string
+	AnimTick uint64
+	Frame    int
+	// Light is the radius of the light the entity gives (0 = none) and
+	// LightColor its color (light.go).
+	Light      float64
+	LightColor color.RGBA
+	Text       string
+	FontSize   int
+	Script     string // project-relative .tdsl path
+	Parent     *Entity
+	Children   []*Entity // in scene-tree order
+	Behavior   Behavior
+	ui         *uilayout.Node // the layout node of a UI entity (nil for other kinds)
 	// Dead is set when the entity was destroyed at the end of a step.
 	Dead bool
+
+	animIdx int         // index of Anim in the .vimg, -1 if none
+	node    *scene.Node // the node the entity was made from (copies for network players)
+	Owner   int         // the player that controls it (network game), 0 = nobody
+	homeX   float64     // where it was created (x)
+	homeY   float64     // where it was created (y)
 
 	pendingDestroy bool
 	spawned        bool // made by "spawn": counts against the limit of live spawned objects

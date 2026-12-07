@@ -666,6 +666,12 @@ func (h *scriptHost) GetProp(id vm.ObjID, p vm.Prop) (vm.Value, error) {
 		return vm.Bool(e.body != nil && e.body.onCeiling), nil
 	case vm.PropZ:
 		return vm.Num(e.Z), nil
+	case vm.PropAnimation:
+		return vm.Text(e.Anim), nil
+	case vm.PropLight:
+		return vm.Num(e.Light), nil
+	case vm.PropLightColor:
+		return vm.Text(colorText(e.LightColor)), nil
 	}
 	return vm.Value{}, fmt.Errorf("unknown property %d", p)
 }
@@ -715,6 +721,10 @@ func (h *scriptHost) SetProp(id vm.ObjID, p vm.Prop, v vm.Value) error {
 		e.Layer = v.N
 	case vm.PropZ:
 		e.Z = v.N
+	case vm.PropAnimation:
+		return h.w.setAnim(e, v.S)
+	case vm.PropLight, vm.PropLightColor:
+		return h.setLight(e, p, v)
 	case vm.PropText:
 		e.Text = v.S
 	case vm.PropFontSize:
@@ -743,6 +753,7 @@ func (h *scriptHost) SetProp(id vm.ObjID, p vm.Prop, v vm.Value) error {
 func (h *scriptHost) setImage(e *Entity, name string) error {
 	if name == "" {
 		e.Texture = ""
+		e.Anim, e.animIdx, e.Frame = "", -1, 0
 		return nil
 	}
 	rel := name
@@ -751,9 +762,12 @@ func (h *scriptHost) setImage(e *Entity, name string) error {
 	}
 	if _, err := h.w.src.SafeFile(rel); err != nil {
 		return &vm.HostError{Code: "TD304", Message: "Не нашёл картинку «" + name + "» в проекте.",
-			Hint: "Пишите имя файла из папки assets, например \"hero.png\" или \"hero.vimg\" (из .vimg в игре берётся только кадр 0)."}
+			Hint: "Пишите имя файла из папки assets, например \"hero.png\" или \"hero.vimg\"."}
 	}
-	e.Texture = rel
+	if rel != e.Texture {
+		e.Texture = rel
+		h.w.startDefaultAnim(e)
+	}
 	return nil
 }
 

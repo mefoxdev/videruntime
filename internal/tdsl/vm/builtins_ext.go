@@ -251,6 +251,61 @@ func (t *Task) callBuiltinExt(id int, a []Value, ctx string) (Value, *failure) {
 			}
 		}
 		return Value{}, nil
+	case bSetDarkness, bDarkness:
+		lh, ok := t.eng.Host.(Lighting)
+		if !ok {
+			if id == bDarkness {
+				return Num(0), nil
+			}
+			return Value{}, fl(CodeUnsupported, "В этом мире нет освещения.", "")
+		}
+		if id == bDarkness {
+			return Num(lh.Darkness()), nil
+		}
+		if a[0].K != KNum {
+			return Value{}, wrongKind(ctx, KNum, a[0])
+		}
+		col := ""
+		if len(a) > 1 {
+			if a[1].K != KText {
+				return Value{}, wrongKind(ctx, KText, a[1])
+			}
+			col = a[1].S
+		}
+		if err := lh.SetDarkness(a[0].N, col); err != nil {
+			return Value{}, hostFailure(err)
+		}
+		return Value{}, nil
+	case bCameraFollow, bCameraTo:
+		ch, ok := t.eng.Host.(Camera)
+		if !ok {
+			return Value{}, fl(CodeUnsupported, "В этом мире нет камеры.", "")
+		}
+		if id == bCameraFollow {
+			switch a[0].K {
+			case KNothing:
+				return Value{}, hostFailure(ErrGone)
+			case KObj:
+			default:
+				return Value{}, wrongKind(ctx, KObj, a[0])
+			}
+			if err := ch.CameraFollow(t.in.self, a[0].Obj()); err != nil {
+				return Value{}, hostFailure(err)
+			}
+			return Value{}, nil
+		}
+		for _, v := range a {
+			if v.K != KNum {
+				return Value{}, wrongKind(ctx, KNum, v)
+			}
+			if f := rangeFailure(ctx, v.N); f != nil {
+				return Value{}, f
+			}
+		}
+		if err := ch.CameraTo(t.in.self, a[0].N, a[1].N); err != nil {
+			return Value{}, hostFailure(err)
+		}
+		return Value{}, nil
 	}
 	return Value{}, fl(CodeUnsupported, "Неизвестная функция.", "")
 }

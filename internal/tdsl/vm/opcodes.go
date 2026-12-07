@@ -194,6 +194,11 @@ const (
 	bVecCross
 	bVecDir
 	bMoveBy
+	// light and camera
+	bSetDarkness
+	bDarkness
+	bCameraFollow
+	bCameraTo
 )
 
 var builtinIDs = map[string]int{
@@ -208,7 +213,8 @@ var builtinIDs = map[string]int{
 	"owner": bOwner, "players": bPlayers,
 	"vec": bVec, "vec_add": bVecAdd, "vec_sub": bVecSub, "vec_scale": bVecScale, "vec_length": bVecLength,
 	"vec_normalize": bVecNormalize, "vec_dot": bVecDot, "vec_cross": bVecCross, "vec_dir": bVecDir,
-	"move_by": bMoveBy,
+	"move_by":      bMoveBy,
+	"set_darkness": bSetDarkness, "darkness": bDarkness, "camera_follow": bCameraFollow, "camera_to": bCameraTo,
 }
 
 var builtinArgs = [...]int{bAbs: 1, bMin: 2, bMax: 2, bRound: 1, bFloor: 1, bCeil: 1, bSqrt: 1, bRandom: 2,
@@ -218,7 +224,8 @@ var builtinArgs = [...]int{bAbs: 1, bMin: 2, bMax: 2, bRound: 1, bFloor: 1, bCei
 	bInt: 1, bBitAnd: 2, bBitOr: 2, bBitXor: 2, bBitNot: 1, bShiftLeft: 2, bShiftRight: 2, bBitGet: 2,
 	bReadPort: 1, bWritePort: 2, bOwner: 1, bPlayers: 0,
 	bVec: 2, bVecAdd: 2, bVecSub: 2, bVecScale: 2, bVecLength: 1, bVecNormalize: 1, bVecDot: 2, bVecCross: 2,
-	bVecDir: 1, bMoveBy: 1}
+	bVecDir: 1, bMoveBy: 1,
+	bSetDarkness: 1, bDarkness: 0, bCameraFollow: 1, bCameraTo: 2}
 
 // builtinMax is the largest number of arguments where it differs from builtinArgs.
-var builtinMax = map[int]int{bTouching: 2, bRecall: 2, bVec: 3, bVecDir: 2}
+var builtinMax = map[int]int{bTouching: 2, bRecall: 2, bVec: 3, bVecDir: 2, bSetDarkness: 2}

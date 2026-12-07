@@ -52,6 +52,21 @@ func main() {
 }
 ```
 
+## Network games
+
+Every game runs on a server; `vide.Run` starts one on this computer and plays on it as player 1.
+The server decides everything, a client only sends its keys:
+
+```go
+vide.Host("project.vide.json", ":7777")          // play and let others join
+vide.Join("192.168.1.5:7777", "project.vide.json") // play on someone else's server
+vide.Serve("project.vide.json", ":7777", stop)      // a server without a window
+```
+
+The same with `vide-run`: `-host :7777`, `-join 192.168.1.5`, `-server :7777`. The object tagged
+`player` becomes each player's hero. See [docs/network.md](docs/network.md); the TrueDSL side
+(animations, light, camera, players) is in [docs/truedsl/extensions.md](docs/truedsl/extensions.md).
+
 ## Play an animation
 
 `vide.Animate2D(path)` plays a standalone `.vimg` animation without a project file. Use `vide.Animate2DWithSound(path, soundPath)` with a separate WAV, MP3 or OGG file (played once while the animation loops):

@@ -176,8 +176,8 @@ func (h *scriptHost) getUIProp(e *Entity, p vm.Prop) (v vm.Value, handled bool, 
 			}
 		}
 		return vm.NewList(items...), true, nil
-	case vm.PropAngle, vm.PropFlip, vm.PropLayer, vm.PropZ:
-		return vm.Value{}, true, uiErr(vm.CodeUIValue, "У узлов интерфейса нет свойств «angle», «flip», «layer» и «z».", "Интерфейс рисуется поверх мира в порядке дерева узлов.")
+	case vm.PropAngle, vm.PropFlip, vm.PropLayer, vm.PropZ, vm.PropAnimation, vm.PropLight, vm.PropLightColor:
+		return vm.Value{}, true, uiErr(vm.CodeUIValue, "У узлов интерфейса нет свойств «angle», «flip», «layer», «z», «animation», «light» и «light_color».", "Интерфейс рисуется поверх мира в порядке дерева узлов.")
 	}
 	return vm.Value{}, false, nil
 }
@@ -464,8 +464,8 @@ func (h *scriptHost) setUIProp(e *Entity, p vm.Prop, v vm.Value) (handled bool, 
 		n.SetItems(items)
 		h.w.scripts.eng.Charge(len(items) / 16)
 		return true, nil
-	case vm.PropAngle, vm.PropFlip, vm.PropLayer, vm.PropZ:
-		return true, uiErr(vm.CodeUIValue, "У узлов интерфейса нет свойств «angle», «flip», «layer» и «z».", "Интерфейс рисуется поверх мира в порядке дерева узлов.")
+	case vm.PropAngle, vm.PropFlip, vm.PropLayer, vm.PropZ, vm.PropAnimation, vm.PropLight, vm.PropLightColor:
+		return true, uiErr(vm.CodeUIValue, "У узлов интерфейса нет свойств «angle», «flip», «layer», «z», «animation», «light» и «light_color».", "Интерфейс рисуется поверх мира в порядке дерева узлов.")
 	}
 	return false, nil
 }

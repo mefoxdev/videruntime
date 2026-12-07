@@ -140,6 +140,8 @@ var cmBuiltinDetail = map[string]string{
 	"vec_scale": "вектор, умноженный на число", "vec_length": "длина вектора", "vec_normalize": "вектор длины 1",
 	"vec_dot": "скалярное произведение", "vec_cross": "векторное произведение",
 	"vec_dir": "направление по углам (поворот, наклон)", "move_by": "сдвинуться на вектор",
+	"set_darkness": "темнота сцены от 0 (день) до 1", "darkness": "насколько сейчас темно",
+	"camera_follow": "камера следит за объектом", "camera_to": "поставить камеру в точку",
 }
 
 var cmProperties = []cmItem{
@@ -161,6 +163,9 @@ var cmProperties = []cmItem{
 	{"on_wall", "on_wall", "упёрся в стену (после move and slide)", CompProperty},
 	{"on_ceiling", "on_ceiling", "упёрся в потолок (после move and slide)", CompProperty},
 	{"z", "z", "высота (3D)", CompProperty},
+	{"animation", "animation", "анимация .vimg, которая играет", CompProperty},
+	{"light", "light", "радиус света от объекта (0 — не светит)", CompProperty},
+	{"light_color", "light_color", "цвет света", CompProperty},
 }
 
 // cmUIProperties — свойства узлов интерфейса: доступны только через точку (self.value, список.items).

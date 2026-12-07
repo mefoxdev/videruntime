@@ -37,10 +37,11 @@ var objectProps = map[string]vtype{
 	"visible": tyBool, "image": tyText, "tint": tyText, "flip": tyBool,
 	"layer": tyNum, "tag": tyText, "name": tyText, "text": tyText, "font_size": tyNum,
 	"on_floor": tyBool, "on_wall": tyBool, "on_ceiling": tyBool, "z": tyNum,
+	"animation": tyText, "light": tyNum, "light_color": tyText,
 }
 
 // propNames — порядок для подсказок.
-var propNames = []string{"x", "y", "width", "height", "angle", "visible", "image", "tint", "flip", "layer", "tag", "name", "text", "font_size", "on_floor", "on_wall", "on_ceiling", "z"}
+var propNames = []string{"x", "y", "width", "height", "angle", "visible", "image", "tint", "flip", "layer", "tag", "name", "text", "font_size", "on_floor", "on_wall", "on_ceiling", "z", "animation", "light", "light_color"}
 
 // keywordSet — зарезервированные слова (из справочника, раздел 11).
 var keywordSet = func() map[string]bool {
@@ -123,6 +124,12 @@ var builtins = map[string]builtinSig{
 	"vec_cross":     {2, 2, []vtype{tyList, tyList}, tyList},
 	"vec_dir":       {1, 2, []vtype{tyNum, tyNum}, tyList},
 	"move_by":       {1, 1, []vtype{tyList}, tyNothing},
+
+	// Свет и камера.
+	"set_darkness":  {1, 2, []vtype{tyNum, tyText}, tyNothing},
+	"darkness":      {0, 0, nil, tyNum},
+	"camera_follow": {1, 1, []vtype{tyObj}, tyNothing},
+	"camera_to":     {2, 2, []vtype{tyNum, tyNum}, tyNothing},
 }
 
 var builtinNames = []string{
@@ -133,7 +140,7 @@ var builtinNames = []string{
 	"int", "bit_and", "bit_or", "bit_xor", "bit_not", "shift_left", "shift_right", "bit_get",
 	"read_port", "write_port", "owner", "players",
 	"vec", "vec_add", "vec_sub", "vec_scale", "vec_length", "vec_normalize", "vec_dot", "vec_cross",
-	"vec_dir", "move_by",
+	"vec_dir", "move_by", "set_darkness", "darkness", "camera_follow", "camera_to",
 }
 
 // softProps — свойства узлов интерфейса (только через точку) и их типы; те же типы

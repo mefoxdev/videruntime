@@ -25,6 +25,8 @@ github.com/jfreymuth/vorbis v1.0.2 h1:m1xH6+ZI4thH927pgKD8JOH4eaGRm18rEE9/0WKjvN
 github.com/jfreymuth/vorbis v1.0.2/go.mod h1:DoftRo4AznKnShRl1GxiTFCseHr4zR9BN3TWXyuzrqQ=
 github.com/mefoxdev/vide-formats v0.1.0 h1:1YhmUsmSog/1I0gxF6Q/GWOBPBBuIQgtmEKV05/W+rM=
 github.com/mefoxdev/vide-formats v0.1.0/go.mod h1:h30TN9ZvX0ZCHR/unSqGIZtoDIMrTrRfQzfu+vX1Qz0=
+github.com/mefoxdev/vide-formats v0.1.1-0.20261129164656-12963a57cbe1 h1:SoWnv6u1VG1F9EXPQGpjLkG7dvUdUQCau75OlCZ+hF8=
+github.com/mefoxdev/vide-formats v0.1.1-0.20261129164656-12963a57cbe1/go.mod h1:h30TN9ZvX0ZCHR/unSqGIZtoDIMrTrRfQzfu+vX1Qz0=
 github.com/pierrec/lz4/v4 v4.1.29 h1:CDQY6qZOLI4DW0Nx6R1vRrifrCeQHnNXkMb0hZWXFjg=
 github.com/pierrec/lz4/v4 v4.1.29/go.mod h1:EoQMVJgeeEOMsCqCzqFm2O0cJvljX2nGZjcRIPL34O4=
 github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef h1:Ch6Q+AZUxDBCVqdkI8FSpFyZDtCVBc2VmejdNrm5rRQ=

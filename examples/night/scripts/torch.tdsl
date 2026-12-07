@@ -1,0 +1,21 @@
+# torch.tdsl — the hero carries a flickering torch; the view follows him
+
+var t = 0
+
+when start
+	light = 50
+	light_color = "orange"
+	camera_follow(self)
+
+when update
+	t += 1
+	light = 46 + sin(t * 20) * 4
+
+when key left held
+	move left by 60 per second
+when key right held
+	move right by 60 per second
+when key up held
+	move up by 60 per second
+when key down held
+	move down by 60 per second

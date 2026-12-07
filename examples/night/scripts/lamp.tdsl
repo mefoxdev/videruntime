@@ -1,0 +1,5 @@
+when start
+	light = 70
+	light_color = "cyan"
+when update
+	move right by 20 per second

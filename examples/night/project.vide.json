@@ -1,0 +1,59 @@
+{
+  "version": 5,
+  "type": "scene",
+  "image_mode": "pixel",
+  "tile_size": 16,
+  "view": {
+    "w": 320,
+    "h": 180
+  },
+  "tick_rate": 60,
+  "scene": {
+    "name": "Night",
+    "kind": "Node",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "name": "ground",
+        "kind": "Sprite",
+        "x": -480,
+        "y": -270,
+        "w": 1280,
+        "h": 720,
+        "color": "#3a7d44",
+        "script": "scripts/night.tdsl"
+      },
+      {
+        "name": "wall",
+        "kind": "Sprite",
+        "x": 150,
+        "y": 40,
+        "w": 40,
+        "h": 100,
+        "color": "#8a8f9c"
+      },
+      {
+        "name": "hero",
+        "kind": "Sprite",
+        "x": 60,
+        "y": 80,
+        "w": 16,
+        "h": 16,
+        "texture": "assets/hero.png",
+        "tag": "player",
+        "script": "scripts/torch.tdsl"
+      },
+      {
+        "name": "lamp",
+        "kind": "Sprite",
+        "x": 220,
+        "y": 60,
+        "w": 8,
+        "h": 8,
+        "color": "#ffffff",
+        "script": "scripts/lamp.tdsl"
+      }
+    ]
+  }
+}

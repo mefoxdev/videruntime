@@ -10,10 +10,8 @@ import (
 // including failures, so a broken file is read once. Headless: the renderer
 // turns the decoded images into GPU textures.
 //
-// A .vimg is decoded by assets.Decode as its flattened frame 0. Animation
-// playback (frames, durations, named animations) is not part of the runtime
-// yet; it plugs in here: Get would return the sheet (vimg.Doc.Sheet) and the
-// renderer/TDSL would pick the frame with vimg.Doc.AnimFrame. See docs/vimg.md.
+// A .vimg is decoded by assets.Decode as its flattened frame 0; Frame gives the
+// other frames of an animated .vimg (anim.go picks which one shows).
 type Images struct {
 	src    *Source
 	cache  map[string]image.Image
@@ -40,6 +38,16 @@ func (m *Images) Get(rel string) (image.Image, error) {
 	}
 	m.cache[rel] = img
 	return img, nil
+}
+
+// Frame returns frame n of the .vimg at rel, flattened, or nil if there is no
+// such frame.
+func (m *Images) Frame(rel string, n int) image.Image {
+	d := m.src.Vimg(rel)
+	if d == nil || n < 0 || n >= len(d.Frames) {
+		return nil
+	}
+	return d.Flatten(n)
 }
 
 func (m *Images) decode(rel string) (image.Image, error) {
