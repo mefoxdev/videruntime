@@ -1,14 +1,16 @@
 # score.tdsl — counts collected coins
 
 shared coins = 0
+var total = 0
 
 when start
-	text = "Coins: 0 of 1"
+	total = count("coin")
+	text = "Coins: {coins} of {total}"
 
 when message "coin-collected"
 	coins += 1
-	text = "Coins: {coins} of 1"
-	if coins is 4
+	text = "Coins: {coins} of {total}"
+	if coins is total
 		send "win"
 
 when message "win"

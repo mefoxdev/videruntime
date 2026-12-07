@@ -25,14 +25,14 @@ func newChunkState() ChunkState {
 
 // EntityState is the saved state of one entity.
 type EntityState struct {
-	X, Y, PrevX, PrevY float64
-	W, H               float64
-	Visible, Flip      bool
-	Angle, Layer       float64
-	Color              color.RGBA
-	Texture, Text      string
-	FontSize           int
-	Tags               []string
+	X, Y, Z, PrevX, PrevY float64
+	W, H                  float64
+	Visible, Flip         bool
+	Angle, Layer          float64
+	Color                 color.RGBA
+	Texture, Text         string
+	FontSize              int
+	Tags                  []string
 	// Behavior is what a Stateful behavior returned from SnapshotState (for a
 	// script: its variables and timers); nil if it has none.
 	Behavior any
@@ -40,7 +40,7 @@ type EntityState struct {
 
 func snapshotEntity(e *Entity) *EntityState {
 	st := &EntityState{
-		X: e.X, Y: e.Y, PrevX: e.PrevX, PrevY: e.PrevY, W: e.W, H: e.H, Visible: e.Visible, Flip: e.Flip,
+		X: e.X, Y: e.Y, Z: e.Z, PrevX: e.PrevX, PrevY: e.PrevY, W: e.W, H: e.H, Visible: e.Visible, Flip: e.Flip,
 		Angle: e.Angle, Layer: e.Layer, Color: e.Color, Texture: e.Texture, Text: e.Text, FontSize: e.FontSize,
 		Tags: append([]string(nil), e.Tags...),
 	}
@@ -51,7 +51,7 @@ func snapshotEntity(e *Entity) *EntityState {
 }
 
 func restoreEntity(e *Entity, st *EntityState) {
-	e.X, e.Y, e.PrevX, e.PrevY, e.W, e.H = st.X, st.Y, st.PrevX, st.PrevY, st.W, st.H
+	e.X, e.Y, e.Z, e.PrevX, e.PrevY, e.W, e.H = st.X, st.Y, st.Z, st.PrevX, st.PrevY, st.W, st.H
 	e.Visible, e.Flip, e.Angle, e.Layer, e.Color = st.Visible, st.Flip, st.Angle, st.Layer, st.Color
 	e.Texture, e.Text, e.FontSize = st.Texture, st.Text, st.FontSize
 	e.Tags = append([]string(nil), st.Tags...)

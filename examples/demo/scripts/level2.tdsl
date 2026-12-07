@@ -7,4 +7,4 @@ when start
 
 when key enter pressed
 	coins = 0
-	go to scene "level2"
+	go to scene "main"

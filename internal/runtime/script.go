@@ -664,6 +664,8 @@ func (h *scriptHost) GetProp(id vm.ObjID, p vm.Prop) (vm.Value, error) {
 		return vm.Bool(e.body != nil && e.body.onWall), nil
 	case vm.PropOnCeiling:
 		return vm.Bool(e.body != nil && e.body.onCeiling), nil
+	case vm.PropZ:
+		return vm.Num(e.Z), nil
 	}
 	return vm.Value{}, fmt.Errorf("unknown property %d", p)
 }
@@ -711,6 +713,8 @@ func (h *scriptHost) SetProp(id vm.ObjID, p vm.Prop, v vm.Value) error {
 		e.Flip = v.IsTrue()
 	case vm.PropLayer:
 		e.Layer = v.N
+	case vm.PropZ:
+		e.Z = v.N
 	case vm.PropText:
 		e.Text = v.S
 	case vm.PropFontSize:

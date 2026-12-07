@@ -36,11 +36,11 @@ var objectProps = map[string]vtype{
 	"x": tyNum, "y": tyNum, "width": tyNum, "height": tyNum, "angle": tyNum,
 	"visible": tyBool, "image": tyText, "tint": tyText, "flip": tyBool,
 	"layer": tyNum, "tag": tyText, "name": tyText, "text": tyText, "font_size": tyNum,
-	"on_floor": tyBool, "on_wall": tyBool, "on_ceiling": tyBool,
+	"on_floor": tyBool, "on_wall": tyBool, "on_ceiling": tyBool, "z": tyNum,
 }
 
 // propNames — порядок для подсказок.
-var propNames = []string{"x", "y", "width", "height", "angle", "visible", "image", "tint", "flip", "layer", "tag", "name", "text", "font_size", "on_floor", "on_wall", "on_ceiling"}
+var propNames = []string{"x", "y", "width", "height", "angle", "visible", "image", "tint", "flip", "layer", "tag", "name", "text", "font_size", "on_floor", "on_wall", "on_ceiling", "z"}
 
 // keywordSet — зарезервированные слова (из справочника, раздел 11).
 var keywordSet = func() map[string]bool {
@@ -91,12 +91,49 @@ var builtins = map[string]builtinSig{
 	"touching": {1, 2, []vtype{tyUnknown, tyDir}, tyBool},
 	"opposite": {1, 1, []vtype{tyDir}, tyDir},
 	"recall":   {2, 2, []vtype{tyText, tyUnknown}, tyUnknown},
+
+	"clamp": {3, 3, []vtype{tyNum, tyNum, tyNum}, tyNum},
+	"sign":  {1, 1, []vtype{tyNum}, tyNum},
+	"lerp":  {3, 3, []vtype{tyNum, tyNum, tyNum}, tyNum},
+
+	// Нижний слой: целые числа, 32-битные слова, порты блок-компьютеров.
+	"int":         {1, 1, []vtype{tyNum}, tyNum},
+	"bit_and":     {2, 2, []vtype{tyNum, tyNum}, tyNum},
+	"bit_or":      {2, 2, []vtype{tyNum, tyNum}, tyNum},
+	"bit_xor":     {2, 2, []vtype{tyNum, tyNum}, tyNum},
+	"bit_not":     {1, 1, []vtype{tyNum}, tyNum},
+	"shift_left":  {2, 2, []vtype{tyNum, tyNum}, tyNum},
+	"shift_right": {2, 2, []vtype{tyNum, tyNum}, tyNum},
+	"bit_get":     {2, 2, []vtype{tyNum, tyNum}, tyBool},
+	"read_port":   {1, 1, []vtype{tyText}, tyNum},
+	"write_port":  {2, 2, []vtype{tyText, tyNum}, tyNothing},
+
+	// Игроки (мультиплеер).
+	"owner":   {1, 1, []vtype{tyObj}, tyNum},
+	"players": {0, 0, nil, tyList},
+
+	// Векторы — списки из 2 или 3 чисел; движение в 3D.
+	"vec":           {2, 3, []vtype{tyNum, tyNum, tyNum}, tyList},
+	"vec_add":       {2, 2, []vtype{tyList, tyList}, tyList},
+	"vec_sub":       {2, 2, []vtype{tyList, tyList}, tyList},
+	"vec_scale":     {2, 2, []vtype{tyList, tyNum}, tyList},
+	"vec_length":    {1, 1, []vtype{tyList}, tyNum},
+	"vec_normalize": {1, 1, []vtype{tyList}, tyList},
+	"vec_dot":       {2, 2, []vtype{tyList, tyList}, tyNum},
+	"vec_cross":     {2, 2, []vtype{tyList, tyList}, tyList},
+	"vec_dir":       {1, 2, []vtype{tyNum, tyNum}, tyList},
+	"move_by":       {1, 1, []vtype{tyList}, tyNothing},
 }
 
 var builtinNames = []string{
 	"abs", "min", "max", "round", "floor", "ceil", "sqrt", "sin", "cos", "random", "pick",
 	"upper", "lower", "number", "find", "all", "count", "exists", "distance", "touching",
 	"opposite", "recall",
+	"clamp", "sign", "lerp",
+	"int", "bit_and", "bit_or", "bit_xor", "bit_not", "shift_left", "shift_right", "bit_get",
+	"read_port", "write_port", "owner", "players",
+	"vec", "vec_add", "vec_sub", "vec_scale", "vec_length", "vec_normalize", "vec_dot", "vec_cross",
+	"vec_dir", "move_by",
 }
 
 // softProps — свойства узлов интерфейса (только через точку) и их типы; те же типы

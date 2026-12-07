@@ -165,6 +165,35 @@ const (
 	bSin
 	bCos
 	bRecall
+	// small helpers
+	bClamp
+	bSign
+	bLerp
+	// the low layer: whole numbers, 32-bit words, ports
+	bInt
+	bBitAnd
+	bBitOr
+	bBitXor
+	bBitNot
+	bShiftLeft
+	bShiftRight
+	bBitGet
+	bReadPort
+	bWritePort
+	// players
+	bOwner
+	bPlayers
+	// vectors (lists of 2 or 3 numbers) and 3D movement
+	bVec
+	bVecAdd
+	bVecSub
+	bVecScale
+	bVecLength
+	bVecNormalize
+	bVecDot
+	bVecCross
+	bVecDir
+	bMoveBy
 )
 
 var builtinIDs = map[string]int{
@@ -172,11 +201,24 @@ var builtinIDs = map[string]int{
 	"sqrt": bSqrt, "random": bRandom, "pick": bPick, "upper": bUpper, "lower": bLower,
 	"number": bNumber, "opposite": bOpposite, "find": bFind, "all": bAll, "count": bCount, "exists": bExists,
 	"distance": bDistance, "touching": bTouching, "sin": bSin, "cos": bCos, "recall": bRecall,
+	"clamp": bClamp, "sign": bSign, "lerp": bLerp,
+	"int": bInt, "bit_and": bBitAnd, "bit_or": bBitOr, "bit_xor": bBitXor, "bit_not": bBitNot,
+	"shift_left": bShiftLeft, "shift_right": bShiftRight, "bit_get": bBitGet,
+	"read_port": bReadPort, "write_port": bWritePort,
+	"owner": bOwner, "players": bPlayers,
+	"vec": bVec, "vec_add": bVecAdd, "vec_sub": bVecSub, "vec_scale": bVecScale, "vec_length": bVecLength,
+	"vec_normalize": bVecNormalize, "vec_dot": bVecDot, "vec_cross": bVecCross, "vec_dir": bVecDir,
+	"move_by": bMoveBy,
 }
 
 var builtinArgs = [...]int{bAbs: 1, bMin: 2, bMax: 2, bRound: 1, bFloor: 1, bCeil: 1, bSqrt: 1, bRandom: 2,
 	bPick: 1, bUpper: 1, bLower: 1, bNumber: 1, bOpposite: 1,
-	bFind: 1, bAll: 1, bCount: 1, bExists: 1, bDistance: 2, bTouching: 1, bSin: 1, bCos: 1, bRecall: 1}
+	bFind: 1, bAll: 1, bCount: 1, bExists: 1, bDistance: 2, bTouching: 1, bSin: 1, bCos: 1, bRecall: 1,
+	bClamp: 3, bSign: 1, bLerp: 3,
+	bInt: 1, bBitAnd: 2, bBitOr: 2, bBitXor: 2, bBitNot: 1, bShiftLeft: 2, bShiftRight: 2, bBitGet: 2,
+	bReadPort: 1, bWritePort: 2, bOwner: 1, bPlayers: 0,
+	bVec: 2, bVecAdd: 2, bVecSub: 2, bVecScale: 2, bVecLength: 1, bVecNormalize: 1, bVecDot: 2, bVecCross: 2,
+	bVecDir: 1, bMoveBy: 1}
 
 // builtinMax is the largest number of arguments where it differs from builtinArgs.
-var builtinMax = map[int]int{bTouching: 2, bRecall: 2}
+var builtinMax = map[int]int{bTouching: 2, bRecall: 2, bVec: 3, bVecDir: 2}

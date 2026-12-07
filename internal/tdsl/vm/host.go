@@ -32,13 +32,14 @@ const (
 	PropOnFloor   // read-only: the last "move and slide" was stopped by a floor
 	PropOnWall    // read-only: ... by a wall
 	PropOnCeiling // read-only: ... by a ceiling
+	PropZ         // height above the ground plane (3D); a 2D world just keeps it
 )
 
 var propByName = map[string]Prop{
 	"x": PropX, "y": PropY, "width": PropWidth, "height": PropHeight, "angle": PropAngle,
 	"visible": PropVisible, "image": PropImage, "tint": PropTint, "flip": PropFlip,
 	"layer": PropLayer, "tag": PropTag, "name": PropName, "text": PropText, "font_size": PropFontSize,
-	"on_floor": PropOnFloor, "on_wall": PropOnWall, "on_ceiling": PropOnCeiling,
+	"on_floor": PropOnFloor, "on_wall": PropOnWall, "on_ceiling": PropOnCeiling, "z": PropZ,
 }
 
 // propKind is the type each property holds.
@@ -46,7 +47,7 @@ var propKind = [...]Kind{
 	PropX: KNum, PropY: KNum, PropWidth: KNum, PropHeight: KNum, PropAngle: KNum,
 	PropVisible: KBool, PropImage: KText, PropTint: KText, PropFlip: KBool,
 	PropLayer: KNum, PropTag: KText, PropName: KText, PropText: KText, PropFontSize: KNum,
-	PropOnFloor: KBool, PropOnWall: KBool, PropOnCeiling: KBool,
+	PropOnFloor: KBool, PropOnWall: KBool, PropOnCeiling: KBool, PropZ: KNum,
 }
 
 // Soft properties belong to UI nodes (docs/ui.md). They are only reachable
@@ -112,6 +113,32 @@ type UIHost interface {
 // can read and write its variables at once.
 type Starter interface {
 	EnsureInstance(id ObjID)
+}
+
+// Ports is an optional part of a Host: the named ports of an object, the
+// wires of block computers (the "redstone" of ViDE3D). A port holds a number;
+// what it is connected to is the host's business. A host without ports makes
+// read_port and write_port fail with TD499 (CodeUnsupported).
+type Ports interface {
+	// ReadPort is the number on the port of the object (0 when nothing drives it).
+	ReadPort(obj ObjID, name string) (float64, error)
+	// WritePort puts a number on the port of the object.
+	WritePort(obj ObjID, name string, v float64) error
+}
+
+// Players is an optional part of a Host: the people playing. A multiplayer
+// server runs every script itself and gives each object the input of the
+// player that owns it, so "when key ... held" in hero.tdsl moves each hero
+// by the keys of its own player. Player ids are positive; 0 means nobody.
+// A host without Players is a one-player game: nobody owns anything, keys
+// come from Host.Key, players() is empty.
+type Players interface {
+	// Owner is the player that controls the object (0 when nobody does).
+	Owner(obj ObjID) int
+	// PlayerKey is Host.Key for the input the player sent for this step.
+	PlayerKey(player int, name string, state tdsl.KeyState) bool
+	// PlayerIDs lists the players in the game, in the order they joined.
+	PlayerIDs() []int
 }
 
 // ErrGone is returned by a Host when the object no longer exists (TD303).

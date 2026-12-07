@@ -110,6 +110,16 @@
 // (canWrite); anything else is TD406 (CodeOffline). The host decides about the
 // rest (no spawn, no scene change, no sound).
 //
+// # The low layer, players and 3D (docs/truedsl/extensions.md)
+//
+// builtins_ext.go adds helpers (clamp, sign, lerp), whole numbers and 32-bit
+// words (int, bit_*, shift_*), the ports of block computers (Ports), the
+// players of a multiplayer game (Players) and vectors with the z property
+// (vec_*, move_by). With a Players host, the keys an object hears are the
+// input of the player that owns it (Engine.key): the server runs the scripts,
+// the clients only send input. Hosts without Ports or Players keep the old
+// behaviour.
+//
 // # Sound, scenes, memory
 //
 // These are the Services part of Host (PlaySound, PlayMusic, StopMusic,

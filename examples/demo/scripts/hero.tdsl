@@ -1,16 +1,22 @@
 # hero.tdsl — the player
 
-var speed = 0
+var speed = 50
 var stamina = 100
+var tired = no
 
 when update
-	if not key space is held
-		speed = 50
-		if stamina < 100
-			stamina += 10 per second
-	else if stamina < 9 and key space is held
+	# sprint while Space is held; when stamina runs out, walk until it is back to 30
+	if key space is held and not tired
 		speed = 180
 		stamina -= 10 per second
+		if stamina <= 0
+			tired = yes
+	else
+		speed = 50
+		stamina += 10 per second
+		if stamina >= 30
+			tired = no
+	stamina = clamp(stamina, 0, 100)
 
 when key left held
 	move left by speed per second
@@ -21,7 +27,7 @@ when key right held
 	flip = no
 
 when key up held
-	move up by speed * 2 per second
+	move up by speed per second
 
 when key down held
 	move down by speed per second

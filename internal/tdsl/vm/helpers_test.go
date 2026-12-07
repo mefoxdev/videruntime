@@ -31,7 +31,7 @@ func newHost(rate int) *fakeHost {
 	return &fakeHost{rate: rate, seed: 7, props: map[Prop]Value{
 		PropX: Num(0), PropY: Num(0), PropWidth: Num(16), PropHeight: Num(16), PropAngle: Num(0),
 		PropVisible: Bool(true), PropFlip: Bool(false), PropText: Text(""), PropName: Text("hero"),
-		PropTag: Text(""), PropImage: Text(""), PropTint: Text(""), PropLayer: Num(0), PropFontSize: Num(10),
+		PropTag: Text(""), PropImage: Text(""), PropTint: Text(""), PropLayer: Num(0), PropFontSize: Num(10), PropZ: Num(0),
 	}, held: map[string]bool{}, pressed: map[string]bool{}, released: map[string]bool{}}
 }
 

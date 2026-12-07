@@ -427,7 +427,7 @@ func TestListIndexErrors(t *testing.T) {
 }
 
 func TestDivisionByZero(t *testing.T) {
-	for _, src := range []string{"var z = 0\nprint 1 / z", "var z = 0\nprint 1 % z", "var z = 0\nz /= z"} {
+	for _, src := range []string{"var zero = 0\nprint 1 / zero", "var zero = 0\nprint 1 % zero", "var zero = 0\nzero /= zero"} {
 		logs, errs := runStart(t, src)
 		if len(errs) != 1 || errs[0].Code != "TD301" || len(logs) != 0 {
 			t.Errorf("%q: %v %v", src, errs, logs)
@@ -753,11 +753,11 @@ func TestPerSecondMovementAcrossTickRates(t *testing.T) {
 }
 
 func TestShadowErrorFormatAndMultiline(t *testing.T) {
-	_, errs := runStart(t, "var z = 0\nvar q = 1 / z")
+	_, errs := runStart(t, "var zero = 0\nvar q = 1 / zero")
 	if len(errs) != 1 {
 		t.Fatal(errs)
 	}
-	if !strings.Contains(errs[0].Error(), "TD301") || !strings.Contains(errs[0].Format(), "var q = 1 / z") {
+	if !strings.Contains(errs[0].Error(), "TD301") || !strings.Contains(errs[0].Format(), "var q = 1 / zero") {
 		t.Fatalf("%s\n%s", errs[0].Error(), errs[0].Format())
 	}
 }

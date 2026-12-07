@@ -60,6 +60,7 @@ type Entity struct {
 	// Positions are fractional: a script may move an object by 0.5 pixels per
 	// step. Pixel mode rounds only when drawing.
 	X, Y     float64 // current position
+	Z        float64 // height (3D); a 2D world keeps it for scripts and does not draw it
 	PrevX    float64 // position at the previous step, for render interpolation
 	PrevY    float64
 	W, H     float64

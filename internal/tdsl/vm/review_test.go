@@ -9,10 +9,11 @@ import (
 )
 
 func TestNonFiniteAndHugeNumbersNeverReachTheWorld(t *testing.T) {
-	pre := "var v = 10\nrepeat 400 times\n\tv *= 10\nvar z = v - v\n"
+	pre := "var v = 10\nrepeat 400 times\n\tv *= 10\nvar nan = v - v\n"
 	cases := []string{
-		"x = v", "y = z", "move right by v", "move left by z", "move to v, 0", "move to 0, z",
+		"x = v", "y = nan", "move right by v", "move left by nan", "move to v, 0", "move to 0, nan",
 		"width = 2000000000", "x = -2000000000", "turn by v", "x += 1000000001",
+		"z = v", "move_by(vec(v, 0, 0))", "move_by(vec(0, 0, nan))", "move_by([1, 2, 2000000000])",
 	}
 	for _, body := range cases {
 		h := newHost(60)
@@ -21,7 +22,7 @@ func TestNonFiniteAndHugeNumbersNeverReachTheWorld(t *testing.T) {
 		if len(errs) != 1 || errs[0].Code != "TD205" || !strings.Contains(errs[0].Message, "вне допустимых пределов") {
 			t.Errorf("%q: %v", body, errs)
 		}
-		if h.x() != 0 || h.y() != 0 || h.props[PropWidth].N != 16 || h.props[PropAngle].N != 0 {
+		if h.x() != 0 || h.y() != 0 || h.props[PropZ].N != 0 || h.props[PropWidth].N != 16 || h.props[PropAngle].N != 0 {
 			t.Errorf("%q changed the world: %v %v", body, h.x(), h.y())
 		}
 	}
@@ -32,7 +33,7 @@ func TestNonFiniteAndHugeNumbersNeverReachTheWorld(t *testing.T) {
 		t.Fatalf("%v", errs)
 	}
 	// and arithmetic itself may overflow without a crash
-	logs, errs := runStart(t, pre+"print v\nprint z\nprint v > 5")
+	logs, errs := runStart(t, pre+"print v\nprint nan\nprint v > 5")
 	if len(errs) != 0 || strings.Join(logs, ",") != "inf,nan,yes" {
 		t.Fatalf("%v %v", logs, errs)
 	}

@@ -302,12 +302,22 @@ func TestDemoProjectScriptsRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	sim := NewSim(w)
-	hero, score := find(w, "hero"), find(w, "Score")
+	// the map has its own "hero" sprite; the player is the one with the script
+	var hero *Entity
+	w.Each(func(e *Entity) {
+		if e.Name == "hero" && e.Script == "scripts/hero.tdsl" {
+			hero = e
+		}
+	})
+	if hero == nil {
+		t.Fatal("no hero with scripts/hero.tdsl")
+	}
+	score := find(w, "Score")
 	x0 := hero.X
 	in.Press("right")
-	simSteps(t, sim, 60) // one second at speed 80
-	if d := hero.X - x0 - 80; d > 1e-9 || d < -1e-9 {
-		t.Fatalf("hero moved %v in a second, want 80", hero.X-x0)
+	simSteps(t, sim, 60) // one second at walking speed 50
+	if d := hero.X - x0 - 50; d > 1e-9 || d < -1e-9 {
+		t.Fatalf("hero moved %v in a second, want 50", hero.X-x0)
 	}
 	in.Release("right")
 	in.Press("left")
@@ -320,24 +330,41 @@ func TestDemoProjectScriptsRun(t *testing.T) {
 	if find(w, "coin") != nil {
 		t.Fatal("coin was not collected")
 	}
-	if score.Text != "You win!" && score.Text != "Coins: 1 of 1" {
+	if score.Text != "Coins: 1 of 5" {
 		t.Fatalf("score text %q", score.Text)
 	}
 	if strings.Join(fa.Sounds, ",") != "assets/coin.wav" {
 		t.Fatalf("sounds %v", fa.Sounds)
 	}
+	// Collect the other coins: put the hero on each of them.
+	in.Release("left")
+	for {
+		var c *Entity
+		w.Each(func(e *Entity) {
+			if c == nil && e.HasTag("coin") && !e.Dead {
+				c = e
+			}
+		})
+		if c == nil {
+			break
+		}
+		w.Place(hero, c.X, c.Y, false)
+		simSteps(t, sim, 2)
+	}
+	if score.Text != "You win!" {
+		t.Fatalf("score text %q after all coins", score.Text)
+	}
 	if sink.count("Во время игры") != 0 || sink.count("Предупреждение") != 0 || sink.count("TD499") != 0 {
 		t.Errorf("unexpected log:\n%s", sink.all())
 	}
 	// "win" -> wait 2 seconds -> go to scene "level2": the scene is swapped, "shared" came along.
-	in.Release("left")
 	simSteps(t, sim, 2*60+5)
 	w2 := sim.World
 	if w2 == w || w2.Name != "Level 2" || w2.SceneRel() != "game/scenes/level2.vide.json" {
 		t.Fatalf("still in %q (%s)", w2.Name, w2.SceneRel())
 	}
 	info := find(w2, "Info")
-	if info == nil || !strings.Contains(info.Text, "Coins carried over: 1") || !strings.Contains(info.Text, "1 time(s)") {
+	if info == nil || !strings.Contains(info.Text, "Coins carried over: 5") || !strings.Contains(info.Text, "1 time(s)") {
 		t.Fatalf("level 2 text: %+v\n%s", info, sink.all())
 	}
 	// Enter: back to the main scene, the coin is there again and the counter was reset.

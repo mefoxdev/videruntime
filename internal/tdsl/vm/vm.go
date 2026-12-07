@@ -559,7 +559,7 @@ func (in *Instance) RunPhase(ph Phase) (errs []*Error) {
 			}
 			switch hs[i].Event {
 			case tdsl.EventKey:
-				if in.eng.Host.Key(hs[i].Key, hs[i].State) {
+				if in.eng.key(in.self, hs[i].Key, hs[i].State) {
 					add(in.fire(i))
 				}
 			case tdsl.EventClick:
@@ -1335,7 +1335,7 @@ func (t *Task) exec() *Error {
 				return t.failAt(fn, pc-1, f)
 			}
 		case OpKey:
-			t.push(Bool(e.Host.Key(prog.Consts[ins.A].S, tdsl.KeyHeld)))
+			t.push(Bool(e.key(in.self, prog.Consts[ins.A].S, tdsl.KeyHeld)))
 
 		case OpCall:
 			if len(t.frames)-1 >= e.Limits.CallDepth {
@@ -2519,7 +2519,7 @@ func (t *Task) callBuiltin(id int, a []Value) (Value, *failure) {
 		}
 		return Bool(yes), nil
 	}
-	return Value{}, fl(CodeUnsupported, "Неизвестная функция.", "")
+	return t.callBuiltinExt(id, a, ctx)
 }
 
 // rangeFailure rejects numbers that must not reach the world: NaN, infinity
