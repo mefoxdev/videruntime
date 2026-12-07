@@ -21,8 +21,6 @@ github.com/jfreymuth/oggvorbis v1.0.6 h1:tDsGSDyyvonacsvge6mUP9lN4T+7PZZ/CnTUcEt
 github.com/jfreymuth/oggvorbis v1.0.6/go.mod h1:B7bS+pWCtjSqks+24YBvmwTL6YbMWx15/Jx2lXlXFfc=
 github.com/jfreymuth/pulse v0.1.3 h1:bc5TdxiB8E+2INnFjFWWgyfgXtz2IyNNNCX+Wt/ZD14=
 github.com/jfreymuth/pulse v0.1.3/go.mod h1:cpYspI6YljhkUf1WLXLLDmeaaPFc3CnGLjDZf9dZ4no=
-github.com/mefoxdev/vide-formats v0.1.1-0.20261129164656-12963a57cbe1 h1:SoWnv6u1VG1F9EXPQGpjLkG7dvUdUQCau75OlCZ+hF8=
-github.com/mefoxdev/vide-formats v0.1.1-0.20261129164656-12963a57cbe1/go.mod h1:h30TN9ZvX0ZCHR/unSqGIZtoDIMrTrRfQzfu+vX1Qz0=
 github.com/mefoxdev/vide-formats v0.1.1-0.20261207121558-0bd37685c546 h1:6/tG+wj2xtg7UDQTSfTHO87CnfETL1PllqATh4Tw7d4=
 github.com/mefoxdev/vide-formats v0.1.1-0.20261207121558-0bd37685c546/go.mod h1:h30TN9ZvX0ZCHR/unSqGIZtoDIMrTrRfQzfu+vX1Qz0=
 github.com/pierrec/lz4/v4 v4.1.29 h1:CDQY6qZOLI4DW0Nx6R1vRrifrCeQHnNXkMb0hZWXFjg=
