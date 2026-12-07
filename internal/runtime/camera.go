@@ -20,7 +20,10 @@ import (
 type camState struct {
 	follow int     // entity id to keep centered, 0 = fixed
 	cx, cy float64 // the center of the view when fixed
-	x, y   int     // top-left corner of the view now
+	x, y   int     // top-left corner of the view now, whole pixels (chunks, mouse)
+	fx, fy float64 // the same, exact: what is drawn (between steps, interpolated)
+	px, py float64 // fx, fy at the start of the step
+	placed bool    // has a position: a new camera does not glide in from (0, 0)
 }
 
 func (w *World) cam(player int) *camState {
@@ -29,7 +32,7 @@ func (w *World) cam(player int) *camState {
 	}
 	c := w.cams[player]
 	if c == nil {
-		c = &camState{x: w.CamX, y: w.CamY}
+		c = &camState{x: w.CamX, y: w.CamY, fx: float64(w.CamX), fy: float64(w.CamY), px: float64(w.CamX), py: float64(w.CamY)}
 		w.cams[player] = c
 	}
 	return c
@@ -62,17 +65,57 @@ func (h *scriptHost) CameraTo(self vm.ObjID, x, y float64) error {
 	}
 	c := h.w.cam(p)
 	c.follow, c.cx, c.cy = 0, x, y
-	c.x, c.y = h.w.cornerFor(x, y)
+	h.w.setCam(c, x, y)
 	h.w.applyViewer()
 	return nil
 }
 
-func (w *World) cornerFor(cx, cy float64) (int, int) {
-	return int(math.Round(cx - float64(w.ViewW)/2)), int(math.Round(cy - float64(w.ViewH)/2))
+// setCam centers camera c at (cx, cy). The exact corner is kept for drawing:
+// rounding it to whole pixels every step would make everything that moves
+// with the camera shake against everything else.
+func (w *World) setCam(c *camState, cx, cy float64) {
+	c.fx, c.fy = float64(cx-float64(w.ViewW)/2), float64(cy-float64(w.ViewH)/2)
+	c.x, c.y = int(math.Round(c.fx)), int(math.Round(c.fy))
+	if !c.placed {
+		c.placed, c.px, c.py = true, c.fx, c.fy
+	}
 }
 
 func (w *World) placeCam(c *camState, e *Entity) {
-	c.x, c.y = w.cornerFor(e.X+e.W/2, e.Y+e.H/2)
+	w.setCam(c, e.X+e.W/2, e.Y+e.H/2)
+}
+
+// stepCams remembers where the cameras are at the start of a step, for the
+// interpolation of ViewPos.
+func (w *World) stepCams() {
+	for _, c := range w.cams {
+		c.px, c.py = c.fx, c.fy
+	}
+}
+
+// ViewPos is the top-left corner of the view to draw, blended between the
+// previous and the current step like the positions of objects (Entity.Lerp),
+// so that the camera moves as smoothly as what it follows.
+func (w *World) ViewPos(alpha float64) (float64, float64) {
+	c := w.cams[w.Viewer]
+	if c == nil {
+		c = w.cams[0]
+	}
+	if c == nil {
+		return float64(w.CamX), float64(w.CamY)
+	}
+	return c.px + (c.fx-c.px)*alpha, c.py + (c.fy-c.py)*alpha
+}
+
+// CameraExact is the exact top-left corner of the player's view.
+func (w *World) CameraExact(player int) (float64, float64) {
+	if c := w.cams[player]; c != nil {
+		return c.fx, c.fy
+	}
+	if c := w.cams[0]; c != nil {
+		return c.fx, c.fy
+	}
+	return float64(w.CamX), float64(w.CamY)
 }
 
 // updateCameras moves the following cameras after a step.

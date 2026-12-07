@@ -59,7 +59,7 @@ func discImage() *ebiten.Image {
 }
 
 // drawLights lights dst with l.list as seen from (camX, camY).
-func (g *renderer) drawLights(dst *ebiten.Image, lt Lighting, camX, camY int, alpha float64) {
+func (g *renderer) drawLights(dst *ebiten.Image, lt Lighting, camX, camY, alpha float64) {
 	l := &g.lights
 	b := dst.Bounds()
 	if l.lmap == nil || l.lmap.Bounds() != b {
@@ -75,7 +75,7 @@ func (g *renderer) drawLights(dst *ebiten.Image, lt Lighting, camX, camY int, al
 	vw, vh := float64(b.Dx()), float64(b.Dy())
 	for _, e := range l.list {
 		x, y := e.Lerp(alpha)
-		cx, cy := x+e.W/2-float64(camX), y+e.H/2-float64(camY)
+		cx, cy := x+e.W/2-camX, y+e.H/2-camY
 		r := e.Light
 		if cx+r < 0 || cy+r < 0 || cx-r > vw || cy-r > vh {
 			continue

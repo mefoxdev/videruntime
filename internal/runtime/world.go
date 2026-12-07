@@ -552,6 +552,7 @@ func (w *World) Len() int { return w.live }
 func (w *World) Step() error {
 	w.Tick++
 	w.Each(func(e *Entity) { e.PrevX, e.PrevY = e.X, e.Y })
+	w.stepCams()
 	if w.ui != nil {
 		w.ui.SetAnimTime(float64(w.Tick) / float64(w.TickRate))
 		w.ui.beginStep()

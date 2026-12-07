@@ -229,22 +229,23 @@ func (g *Game) Draw(screen *ebiten.Image) {
 func (g *Game) drawWorld(dst *ebiten.Image, alpha float64) {
 	w := g.Sim.World
 	g.drawBuf = w.DrawList(g.drawBuf)
-	g.drawEntities(dst, g.drawBuf, w.CamX, w.CamY, alpha, w.ImageMode != scene.ImageNormal)
+	camX, camY := w.ViewPos(alpha)
+	g.drawEntities(dst, g.drawBuf, camX, camY, alpha, w.ImageMode != scene.ImageNormal)
 	if w.Light.Darkness > 0 {
 		g.lights.collect(w.Each)
-		g.drawLights(dst, w.Light, w.CamX, w.CamY, alpha)
+		g.drawLights(dst, w.Light, camX, camY, alpha)
 	}
 }
 
 // drawEntities draws list (in draw order) into dst seen from camera (camX, camY).
-func (g *renderer) drawEntities(dst *ebiten.Image, list []*Entity, camX, camY int, alpha float64, pixel bool) {
+func (g *renderer) drawEntities(dst *ebiten.Image, list []*Entity, camX, camY, alpha float64, pixel bool) {
 	filter := ebiten.FilterLinear
 	if pixel {
 		filter = ebiten.FilterNearest
 	}
 	for _, e := range list {
 		x, y := e.Lerp(alpha)
-		x, y = x-float64(camX), y-float64(camY)
+		x, y = x-camX, y-camY
 		if pixel {
 			x, y = math.Round(x), math.Round(y) // whole-pixel placement
 		}

@@ -129,8 +129,8 @@ func TestNetworkGame(t *testing.T) {
 		t.Fatalf("the host's hero moved too: %v", host.X)
 	}
 	// the camera of the client follows the client's hero
-	if want := int(mine.X+8) - 160; m.camX < want-2 || m.camX > want+2 {
-		t.Fatalf("client camera %d, hero at %v", m.camX, mine.X)
+	if want := mine.X + 8 - 160; m.camX < want-2 || m.camX > want+2 {
+		t.Fatalf("client camera %v, hero at %v", m.camX, mine.X)
 	}
 	// a sound of the game reaches the client
 	c.Send(nil, []string{"right"})

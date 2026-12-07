@@ -118,9 +118,9 @@ type mirror struct {
 	ents         map[int]*Entity
 	order        []int
 	list         []*Entity
-	camX, camY   int
-	prevCX       int
-	prevCY       int
+	camX, camY   float64
+	prevCX       float64
+	prevCY       float64
 	light        Lighting
 	title        string
 	viewW, viewH int
@@ -307,8 +307,8 @@ func (g *ClientGame) Draw(screen *ebiten.Image) {
 	if m.rate > 0 && !g.last.IsZero() {
 		alpha = min(1, time.Since(g.last).Seconds()*float64(m.rate))
 	}
-	camX := int(math.Round(float64(m.prevCX) + float64(m.camX-m.prevCX)*alpha))
-	camY := int(math.Round(float64(m.prevCY) + float64(m.camY-m.prevCY)*alpha))
+	camX := m.prevCX + (m.camX-m.prevCX)*alpha
+	camY := m.prevCY + (m.camY-m.prevCY)*alpha
 	g.view.Fill(color.RGBA{0x10, 0x11, 0x14, 0xff})
 	g.drawEntities(g.view, m.list, camX, camY, alpha, m.pixel)
 	if m.light.Darkness > 0 {

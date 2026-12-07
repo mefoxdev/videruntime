@@ -315,7 +315,8 @@ const netMargin = 64
 
 func (s *Server) snapFor(c *srvClient, w *World) *netSnap {
 	cx, cy := w.CameraOf(c.id)
-	snap := &netSnap{Tick: w.Tick, CamX: cx, CamY: cy, Dark: w.Light.Darkness,
+	fx, fy := w.CameraExact(c.id)
+	snap := &netSnap{Tick: w.Tick, CamX: fx, CamY: fy, Dark: w.Light.Darkness,
 		DarkC: [3]uint8{w.Light.DarkColor.R, w.Light.DarkColor.G, w.Light.DarkColor.B}}
 	if c.reset {
 		snap.Reset, snap.Scene, snap.ViewW, snap.ViewH, snap.Rate = true, w.Name, w.ViewW, w.ViewH, w.TickRate

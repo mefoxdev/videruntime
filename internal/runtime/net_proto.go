@@ -77,8 +77,8 @@ type netSnap struct {
 	Pixel  bool        `json:"px,omitempty"`
 	Tick   uint64      `json:"tick"`
 	Rate   int         `json:"rate,omitempty"`
-	CamX   int         `json:"cx"`
-	CamY   int         `json:"cy"`
+	CamX   float64     `json:"cx"`
+	CamY   float64     `json:"cy"`
 	Dark   float64     `json:"dark,omitempty"`
 	DarkC  [3]uint8    `json:"darkc"`
 	Ents   []netEntity `json:"ents,omitempty"`
