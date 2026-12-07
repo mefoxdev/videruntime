@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "type": "scene",
   "image_mode": "pixel",
   "tile_size": 16,
@@ -21,8 +21,7 @@
         "y": -20,
         "w": 3240,
         "h": 220,
-        "color": "#7ec8e3",
-        "layer": -2
+        "color": "#7ec8e3"
       },
       {
         "name": "hill1",
@@ -31,8 +30,7 @@
         "y": 110,
         "w": 140,
         "h": 80,
-        "color": "#a7d9b9",
-        "layer": -1
+        "color": "#a7d9b9"
       },
       {
         "name": "hill2",
@@ -41,8 +39,7 @@
         "y": 95,
         "w": 200,
         "h": 95,
-        "color": "#a7d9b9",
-        "layer": -1
+        "color": "#a7d9b9"
       },
       {
         "name": "hill3",
@@ -51,8 +48,7 @@
         "y": 115,
         "w": 160,
         "h": 75,
-        "color": "#a7d9b9",
-        "layer": -1
+        "color": "#a7d9b9"
       },
       {
         "name": "hill4",
@@ -61,8 +57,7 @@
         "y": 90,
         "w": 220,
         "h": 100,
-        "color": "#a7d9b9",
-        "layer": -1
+        "color": "#a7d9b9"
       },
       {
         "name": "hill5",
@@ -71,8 +66,7 @@
         "y": 105,
         "w": 180,
         "h": 85,
-        "color": "#a7d9b9",
-        "layer": -1
+        "color": "#a7d9b9"
       },
       {
         "name": "hill6",
@@ -81,8 +75,7 @@
         "y": 95,
         "w": 240,
         "h": 95,
-        "color": "#a7d9b9",
-        "layer": -1
+        "color": "#a7d9b9"
       },
       {
         "name": "hill7",
@@ -91,8 +84,7 @@
         "y": 110,
         "w": 200,
         "h": 80,
-        "color": "#a7d9b9",
-        "layer": -1
+        "color": "#a7d9b9"
       },
       {
         "name": "cloud1",
@@ -101,8 +93,7 @@
         "y": 30,
         "w": 40,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "cloud2",
@@ -111,8 +102,7 @@
         "y": 18,
         "w": 56,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "cloud3",
@@ -121,8 +111,7 @@
         "y": 40,
         "w": 32,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "cloud4",
@@ -131,8 +120,7 @@
         "y": 24,
         "w": 48,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "cloud5",
@@ -141,8 +129,7 @@
         "y": 36,
         "w": 40,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "cloud6",
@@ -151,8 +138,7 @@
         "y": 20,
         "w": 56,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "cloud7",
@@ -161,8 +147,7 @@
         "y": 32,
         "w": 44,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "cloud8",
@@ -171,8 +156,7 @@
         "y": 22,
         "w": 48,
         "h": 10,
-        "color": "#ffffff",
-        "layer": -1
+        "color": "#ffffff"
       },
       {
         "name": "ground1",
@@ -1062,5 +1046,6 @@
       }
     ]
   },
-  "ui_scale": 2
+  "ui_scale": 2,
+  "true_pixel": true
 }
