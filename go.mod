@@ -16,7 +16,7 @@ require (
 	github.com/hajimehoshi/go-mp3 v0.3.4 // indirect
 	github.com/jfreymuth/oggvorbis v1.0.6 // indirect
 	github.com/jfreymuth/pulse v0.1.3 // indirect
-	github.com/mefoxdev/vide-formats v0.1.1-0.20261129164656-12963a57cbe1
+	github.com/mefoxdev/vide-formats v0.1.1-0.20261207121558-0bd37685c546
 	github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect

@@ -320,7 +320,7 @@ func (s *Server) snapFor(c *srvClient, w *World) *netSnap {
 		DarkC: [3]uint8{w.Light.DarkColor.R, w.Light.DarkColor.G, w.Light.DarkColor.B}}
 	if c.reset {
 		snap.Reset, snap.Scene, snap.ViewW, snap.ViewH, snap.Rate = true, w.Name, w.ViewW, w.ViewH, w.TickRate
-		snap.Pixel = w.ImageMode != scene.ImageNormal
+		snap.Pixel, snap.TruePixel = w.ImageMode != scene.ImageNormal, w.TruePixel
 		cur := s.rec.current // a client that comes in hears the music that plays
 		snap.Music = &cur
 	}

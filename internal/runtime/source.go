@@ -77,3 +77,15 @@ func (s *Source) OpenFile(rel string) (*os.File, error) { return projfs.OpenFile
 func (s *Source) ReadFile(rel string, max int64) ([]byte, error) {
 	return projfs.ReadFile(s.Root, rel, max)
 }
+
+// projectTruePixel is the project's true pixel setting: the one of the main
+// scene (sc itself when sc is the main scene), nil if it has none.
+func (s *Source) projectTruePixel(sc *scene.Scene) *bool {
+	if sc.ProjectTruePixel != nil || s.Main == "" {
+		return sc.ProjectTruePixel
+	}
+	if m, err := s.Doc(s.Main); err == nil {
+		return m.ProjectTruePixel
+	}
+	return nil
+}

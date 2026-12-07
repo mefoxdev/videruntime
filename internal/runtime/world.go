@@ -90,6 +90,10 @@ type World struct {
 	Optimized bool
 	// Input is the keyboard state scripts read; nil without scripts.
 	Input Input
+	// TruePixel draws the world in game pixels scaled up, instead of at the
+	// window's resolution (scene.ResolveTruePixel: the scene's setting, the
+	// project's, or the image mode).
+	TruePixel bool
 	// Light is how dark the scene is (light.go); the lights are on the entities.
 	Light Lighting
 	// Viewer is the player whose camera CamX, CamY show (0 = the local view of
@@ -171,6 +175,7 @@ func NewWorld(src *Source, sc *scene.Scene, opts Options) (*World, error) {
 		TickRate: sc.TickRate, ImageMode: sc.ImageMode, Light: Lighting{DarkColor: defaultDarkColor},
 		src: src, opts: opts, scene: sc, chunks: map[ChunkKey]*chunkUnit{}, byID: map[int]*Entity{}, asleepByID: map[int]*Entity{},
 	}
+	w.TruePixel = scene.ResolveTruePixel(sc, src.projectTruePixel(sc))
 	if opts.Scripts {
 		w.Input = opts.Input
 		if w.Input == nil {

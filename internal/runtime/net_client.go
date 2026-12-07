@@ -125,6 +125,7 @@ type mirror struct {
 	title        string
 	viewW, viewH int
 	pixel        bool
+	truePixel    bool
 	rate         int
 	tick         uint64
 	ready        bool
@@ -137,7 +138,7 @@ func (m *mirror) apply(s *netSnap) {
 	if s.Reset {
 		clear(m.ents)
 		m.order = nil
-		m.title, m.pixel = s.Scene, s.Pixel
+		m.title, m.pixel, m.truePixel = s.Scene, s.Pixel, s.TruePixel
 		if s.ViewW > 0 && s.ViewH > 0 {
 			m.viewW, m.viewH = s.ViewW, s.ViewH
 		}
@@ -190,7 +191,6 @@ type ClientGame struct {
 	in     *InputState
 	sounds *Sounds
 	audio  Audio
-	view   *ebiten.Image
 	last   time.Time // when the last snapshot came
 	scrW   int
 	scrH   int
@@ -297,22 +297,19 @@ func (g *ClientGame) LayoutF(w, h float64) (float64, float64) {
 // Draw draws the mirror, between the last two snapshots.
 func (g *ClientGame) Draw(screen *ebiten.Image) {
 	m := g.m
-	if g.view == nil || g.view.Bounds().Dx() != m.viewW || g.view.Bounds().Dy() != m.viewH {
-		if g.view != nil {
-			g.view.Deallocate()
-		}
-		g.view = ebiten.NewImage(m.viewW, m.viewH)
-	}
 	alpha := 1.0
 	if m.rate > 0 && !g.last.IsZero() {
 		alpha = min(1, time.Since(g.last).Seconds()*float64(m.rate))
 	}
 	camX := m.prevCX + (m.camX-m.prevCX)*alpha
 	camY := m.prevCY + (m.camY-m.prevCY)*alpha
-	g.view.Fill(color.RGBA{0x10, 0x11, 0x14, 0xff})
-	g.drawEntities(g.view, m.list, camX, camY, alpha, m.pixel)
+	mode := scene.ImagePixel
+	if !m.pixel {
+		mode = scene.ImageNormal
+	}
+	var lights func(func(*Entity))
 	if m.light.Darkness > 0 {
-		g.lights.collect(func(f func(*Entity)) {
+		lights = func(f func(*Entity)) {
 			ids := make([]int, 0, len(m.ents))
 			for id := range m.ents {
 				ids = append(ids, id)
@@ -321,21 +318,8 @@ func (g *ClientGame) Draw(screen *ebiten.Image) {
 			for _, id := range ids {
 				f(m.ents[id])
 			}
-		})
-		g.drawLights(g.view, m.light, camX, camY, alpha)
+		}
 	}
-	screen.Fill(color.Black)
-	b := screen.Bounds()
-	mode := scene.ImagePixel
-	if !m.pixel {
-		mode = scene.ImageNormal
-	}
-	p := Fit(b.Dx(), b.Dy(), m.viewW, m.viewH, mode)
-	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
-	if !m.pixel {
-		op.Filter = ebiten.FilterLinear
-	}
-	op.GeoM.Scale(p.Scale, p.Scale)
-	op.GeoM.Translate(p.X, p.Y)
-	screen.DrawImage(g.view, op)
+	g.present(screen, viewSpec{w: m.viewW, h: m.viewH, mode: mode, truePixel: m.truePixel,
+		camX: camX, camY: camY, alpha: alpha, light: m.light}, m.list, lights)
 }

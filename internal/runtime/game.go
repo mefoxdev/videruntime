@@ -21,7 +21,6 @@ import (
 type Game struct {
 	Sim *Sim
 	*renderer
-	view  *ebiten.Image // offscreen, ViewW x ViewH
 	last  time.Time
 	scale float64 // device scale factor, for Layout
 	scrW  int     // size of the window in layout pixels, as of the last Layout
@@ -88,6 +87,7 @@ type renderer struct {
 	faces   map[int]*text.GoTextFace
 	drawBuf []*Entity
 	lights  lightPass
+	view    *ebiten.Image // offscreen: the view in game pixels (true pixel) or window pixels
 }
 
 func newRenderer(src *Source) *renderer {
@@ -189,18 +189,10 @@ func (g *Game) LayoutF(w, h float64) (float64, float64) {
 	return sw, sh
 }
 
-// Draw renders the world into the view image and scales it into the window.
+// Draw renders the world into the window (see present).
 func (g *Game) Draw(screen *ebiten.Image) {
 	w := g.Sim.World
-	if g.view == nil || g.view.Bounds().Dx() != w.ViewW || g.view.Bounds().Dy() != w.ViewH {
-		// the first frame, or a new scene with another view size: the window keeps its size
-		if g.view != nil {
-			g.view.Deallocate()
-		}
-		g.view = ebiten.NewImage(w.ViewW, w.ViewH)
-	}
-	g.view.Fill(color.RGBA{0x10, 0x11, 0x14, 0xff})
-	g.drawWorld(g.view, g.Sim.Clock.Alpha())
+	alpha := g.Sim.Clock.Alpha()
 	defer func() {
 		if ui := w.UI(); ui != nil {
 			now := time.Since(g.t0).Seconds()
@@ -213,52 +205,90 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			g.capture(screen)
 		}
 	}()
+	camX, camY := w.ViewPos(alpha)
+	g.drawBuf = w.DrawList(g.drawBuf)
+	var lights func(func(*Entity))
+	if w.Light.Darkness > 0 {
+		lights = w.Each
+	}
+	g.present(screen, viewSpec{w: w.ViewW, h: w.ViewH, mode: w.ImageMode, truePixel: w.TruePixel,
+		camX: camX, camY: camY, alpha: alpha, light: w.Light}, g.drawBuf, lights)
+}
 
+// viewSpec is what present needs to know about the view.
+type viewSpec struct {
+	w, h       int
+	mode       scene.ImageMode
+	truePixel  bool
+	camX, camY float64
+	alpha      float64
+	light      Lighting
+}
+
+// present draws the world (list, in draw order, and the lights of each) into
+// the window. In true pixel the world is drawn into an image of exactly the
+// view's size, everything placed on whole pixels, and that image is scaled up:
+// one game pixel is always one square of screen pixels. Otherwise the world is
+// drawn at the window's resolution: movement, rotation and light are smooth
+// (pixel images stay sharp: they are still sampled by nearest neighbour).
+func (g *renderer) present(screen *ebiten.Image, v viewSpec, list []*Entity, lights func(func(*Entity))) {
+	pixelImages := v.mode != scene.ImageNormal
 	screen.Fill(color.Black) // letterbox bars
 	b := screen.Bounds()
-	p := Fit(b.Dx(), b.Dy(), w.ViewW, w.ViewH, w.ImageMode)
-	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
-	if w.ImageMode == scene.ImageNormal {
-		op.Filter = ebiten.FilterLinear
+	p := Fit(b.Dx(), b.Dy(), v.w, v.h, v.mode)
+	scale, vw, vh := 1.0, v.w, v.h
+	if !v.truePixel {
+		scale, vw, vh = p.Scale, max(1, int(math.Ceil(p.W))), max(1, int(math.Ceil(p.H)))
 	}
-	op.GeoM.Scale(p.Scale, p.Scale)
+	if g.view == nil || g.view.Bounds().Dx() != vw || g.view.Bounds().Dy() != vh {
+		// the first frame, a new scene or a new window size
+		if g.view != nil {
+			g.view.Deallocate()
+		}
+		g.view = ebiten.NewImage(vw, vh)
+	}
+	g.view.Fill(color.RGBA{0x10, 0x11, 0x14, 0xff})
+	g.drawEntities(g.view, list, v.camX, v.camY, v.alpha, pixelImages, v.truePixel, scale)
+	if lights != nil {
+		g.lights.collect(lights)
+		g.drawLights(g.view, v.light, v.camX, v.camY, v.alpha, scale)
+	}
+	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
+	if v.truePixel {
+		if !pixelImages {
+			op.Filter = ebiten.FilterLinear
+		}
+		op.GeoM.Scale(p.Scale, p.Scale)
+	}
 	op.GeoM.Translate(p.X, p.Y)
 	screen.DrawImage(g.view, op)
 }
 
-func (g *Game) drawWorld(dst *ebiten.Image, alpha float64) {
-	w := g.Sim.World
-	g.drawBuf = w.DrawList(g.drawBuf)
-	camX, camY := w.ViewPos(alpha)
-	g.drawEntities(dst, g.drawBuf, camX, camY, alpha, w.ImageMode != scene.ImageNormal)
-	if w.Light.Darkness > 0 {
-		g.lights.collect(w.Each)
-		g.drawLights(dst, w.Light, camX, camY, alpha)
-	}
-}
-
-// drawEntities draws list (in draw order) into dst seen from camera (camX, camY).
-func (g *renderer) drawEntities(dst *ebiten.Image, list []*Entity, camX, camY, alpha float64, pixel bool) {
+// drawEntities draws list (in draw order) into dst seen from camera (camX,
+// camY); scale is the size of a game pixel in dst. snap puts every object on
+// whole game pixels (true pixel); pixelImages samples images by nearest
+// neighbour.
+func (g *renderer) drawEntities(dst *ebiten.Image, list []*Entity, camX, camY, alpha float64, pixelImages, snap bool, scale float64) {
 	filter := ebiten.FilterLinear
-	if pixel {
+	if pixelImages {
 		filter = ebiten.FilterNearest
 	}
 	for _, e := range list {
 		x, y := e.Lerp(alpha)
 		x, y = x-camX, y-camY
-		if pixel {
+		if snap {
 			x, y = math.Round(x), math.Round(y) // whole-pixel placement
 		}
 		switch e.Kind {
 		case scene.KindSprite:
-			g.drawSprite(dst, e, x, y, filter)
+			g.drawSprite(dst, e, x, y, filter, scale)
 		case scene.KindText:
-			g.drawText(dst, e, x, y)
+			g.drawText(dst, e, x, y, scale)
 		}
 	}
 }
 
-func (g *renderer) drawSprite(dst *ebiten.Image, e *Entity, x, y float64, filter ebiten.Filter) {
+func (g *renderer) drawSprite(dst *ebiten.Image, e *Entity, x, y float64, filter ebiten.Filter, scale float64) {
 	if e.W <= 0 || e.H <= 0 {
 		return
 	}
@@ -268,6 +298,7 @@ func (g *renderer) drawSprite(dst *ebiten.Image, e *Entity, x, y float64, filter
 			b := img.Bounds()
 			op := &ebiten.DrawImageOptions{Filter: filter} // pixel mode: nearest sampling, rotated too
 			op.GeoM = drawGeoFlip(float64(b.Dx()), float64(b.Dy()), e.W, e.H, x, y, e.Angle, e.Flip)
+			op.GeoM.Scale(scale, scale)
 			dst.DrawImage(img, op)
 			return
 		}
@@ -275,6 +306,7 @@ func (g *renderer) drawSprite(dst *ebiten.Image, e *Entity, x, y float64, filter
 	}
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM = drawGeo(1, 1, e.W, e.H, x, y, e.Angle) // a plain rectangle looks the same mirrored
+	op.GeoM.Scale(scale, scale)
 	op.ColorScale.ScaleWithColor(col)
 	dst.DrawImage(pixelImage(), op)
 }
@@ -289,20 +321,25 @@ func pixelImage() *ebiten.Image {
 	return white
 }
 
-func (g *renderer) drawText(dst *ebiten.Image, e *Entity, x, y float64) {
-	size := min(max(e.FontSize, 1), 256) // the cache key is the clamped size
-	f := g.faces[size]
+func (g *renderer) drawText(dst *ebiten.Image, e *Entity, x, y, scale float64) {
+	size := min(max(e.FontSize, 1), 256)
+	// at a scale the glyphs are made at the size they appear, so they stay sharp
+	px := min(max(int(math.Round(float64(size)*scale)), 1), 2048) // the cache key is the clamped size
+	f := g.faces[px]
 	if f == nil {
-		f = &text.GoTextFace{Source: g.face, Size: float64(size)}
-		g.faces[size] = f
+		f = &text.GoTextFace{Source: g.face, Size: float64(px)}
+		g.faces[px] = f
 	}
+	k := float64(px) / float64(size) // glyph pixels per game pixel
 	op := &text.DrawOptions{}
+	op.GeoM.Scale(1/k, 1/k) // glyph pixels to game pixels
 	// the text is turned around the center of its box (width and height of the object)
 	if e.W > 0 && e.H > 0 {
-		op.GeoM = drawGeo(e.W, e.H, e.W, e.H, x, y, e.Angle)
+		op.GeoM.Concat(drawGeo(e.W, e.H, e.W, e.H, x, y, e.Angle))
 	} else {
 		op.GeoM.Translate(x, y)
 	}
+	op.GeoM.Scale(scale, scale)
 	op.ColorScale.ScaleWithColor(e.Color)
 	text.Draw(dst, e.Text, f, op)
 }

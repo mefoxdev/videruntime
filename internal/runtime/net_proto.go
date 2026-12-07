@@ -70,22 +70,23 @@ type netMsg struct {
 // appear or change; Gone lists the ones to forget; Order is the draw order,
 // sent when it changes. Reset (a new scene) means: forget everything first.
 type netSnap struct {
-	Reset  bool        `json:"reset,omitempty"`
-	Scene  string      `json:"scene,omitempty"` // window title, with Reset
-	ViewW  int         `json:"vw,omitempty"`
-	ViewH  int         `json:"vh,omitempty"`
-	Pixel  bool        `json:"px,omitempty"`
-	Tick   uint64      `json:"tick"`
-	Rate   int         `json:"rate,omitempty"`
-	CamX   float64     `json:"cx"`
-	CamY   float64     `json:"cy"`
-	Dark   float64     `json:"dark,omitempty"`
-	DarkC  [3]uint8    `json:"darkc"`
-	Ents   []netEntity `json:"ents,omitempty"`
-	Gone   []int       `json:"gone,omitempty"`
-	Order  []int       `json:"order,omitempty"`
-	Sounds []string    `json:"sounds,omitempty"`
-	Music  *string     `json:"music,omitempty"` // "" = stop
+	Reset     bool        `json:"reset,omitempty"`
+	Scene     string      `json:"scene,omitempty"` // window title, with Reset
+	ViewW     int         `json:"vw,omitempty"`
+	ViewH     int         `json:"vh,omitempty"`
+	Pixel     bool        `json:"px,omitempty"`
+	TruePixel bool        `json:"tp,omitempty"`
+	Tick      uint64      `json:"tick"`
+	Rate      int         `json:"rate,omitempty"`
+	CamX      float64     `json:"cx"`
+	CamY      float64     `json:"cy"`
+	Dark      float64     `json:"dark,omitempty"`
+	DarkC     [3]uint8    `json:"darkc"`
+	Ents      []netEntity `json:"ents,omitempty"`
+	Gone      []int       `json:"gone,omitempty"`
+	Order     []int       `json:"order,omitempty"`
+	Sounds    []string    `json:"sounds,omitempty"`
+	Music     *string     `json:"music,omitempty"` // "" = stop
 }
 
 // netEntity is what a client needs to draw an entity.
