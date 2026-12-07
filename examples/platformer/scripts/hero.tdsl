@@ -1,0 +1,74 @@
+# hero.tdsl — бег, прыжок, гравитация, монеты, смерть и чекпоинты
+
+shared coins = 0
+shared deaths = 0
+shared finished = no
+shared cam_x = 160
+
+var speed = 90
+var gravity = 650
+var jump_speed = 270
+var vy = 0
+var coyote = 0
+var start_x = 0
+var start_y = 0
+var level_end = 3200
+
+when start
+	start_x = x
+	start_y = y
+
+to jump()
+	if coyote > 0 and not finished
+		vy = -jump_speed
+		coyote = 0
+
+to die()
+	move to start_x, start_y
+	vy = 0
+	deaths += 1
+
+when key space pressed
+	jump()
+when key up pressed
+	jump()
+
+when update
+	var dx = 0
+	if not finished
+		if key left is held
+			dx -= speed
+		if key right is held
+			dx += speed
+	vy += gravity per second
+	vy = min(vy, 420)
+	move and slide by dx per second, vy per second
+	if on_floor
+		vy = 0
+		coyote = 6
+	else
+		coyote -= 1
+	if on_ceiling and vy < 0
+		vy = 0
+	if y > 260
+		die()
+	# камера: по горизонтали за героем, но не за краями уровня
+	cam_x = clamp(x + 8, 160, level_end - 160)
+	camera_to(cam_x, 90)
+
+when touch "coin"
+	destroy other
+	coins += 1
+	play sound "coin.wav"
+
+when touch "enemy"
+	die()
+
+when touch "checkpoint"
+	start_x = other.x - 4
+	start_y = other.y + 4
+
+when touch "goal"
+	if not finished
+		finished = yes
+		send "win"

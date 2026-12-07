@@ -1,0 +1,1027 @@
+{
+  "version": 6,
+  "type": "scene",
+  "image_mode": "pixel",
+  "tile_size": 16,
+  "view": {
+    "w": 320,
+    "h": 180
+  },
+  "tick_rate": 60,
+  "scene": {
+    "name": "Platformer",
+    "kind": "Node",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "name": "sky",
+        "kind": "Sprite",
+        "x": -20,
+        "y": -20,
+        "w": 3240,
+        "h": 220,
+        "color": "#7ec8e3",
+        "layer": -2
+      },
+      {
+        "name": "hill1",
+        "kind": "Sprite",
+        "x": 40,
+        "y": 110,
+        "w": 140,
+        "h": 80,
+        "color": "#a7d9b9",
+        "layer": -1
+      },
+      {
+        "name": "hill2",
+        "kind": "Sprite",
+        "x": 380,
+        "y": 95,
+        "w": 200,
+        "h": 95,
+        "color": "#a7d9b9",
+        "layer": -1
+      },
+      {
+        "name": "hill3",
+        "kind": "Sprite",
+        "x": 900,
+        "y": 115,
+        "w": 160,
+        "h": 75,
+        "color": "#a7d9b9",
+        "layer": -1
+      },
+      {
+        "name": "hill4",
+        "kind": "Sprite",
+        "x": 1300,
+        "y": 90,
+        "w": 220,
+        "h": 100,
+        "color": "#a7d9b9",
+        "layer": -1
+      },
+      {
+        "name": "hill5",
+        "kind": "Sprite",
+        "x": 1900,
+        "y": 105,
+        "w": 180,
+        "h": 85,
+        "color": "#a7d9b9",
+        "layer": -1
+      },
+      {
+        "name": "hill6",
+        "kind": "Sprite",
+        "x": 2400,
+        "y": 95,
+        "w": 240,
+        "h": 95,
+        "color": "#a7d9b9",
+        "layer": -1
+      },
+      {
+        "name": "hill7",
+        "kind": "Sprite",
+        "x": 2950,
+        "y": 110,
+        "w": 200,
+        "h": 80,
+        "color": "#a7d9b9",
+        "layer": -1
+      },
+      {
+        "name": "cloud1",
+        "kind": "Sprite",
+        "x": 100,
+        "y": 30,
+        "w": 40,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "cloud2",
+        "kind": "Sprite",
+        "x": 420,
+        "y": 18,
+        "w": 56,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "cloud3",
+        "kind": "Sprite",
+        "x": 760,
+        "y": 40,
+        "w": 32,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "cloud4",
+        "kind": "Sprite",
+        "x": 1150,
+        "y": 24,
+        "w": 48,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "cloud5",
+        "kind": "Sprite",
+        "x": 1600,
+        "y": 36,
+        "w": 40,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "cloud6",
+        "kind": "Sprite",
+        "x": 2050,
+        "y": 20,
+        "w": 56,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "cloud7",
+        "kind": "Sprite",
+        "x": 2500,
+        "y": 32,
+        "w": 44,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "cloud8",
+        "kind": "Sprite",
+        "x": 2900,
+        "y": 22,
+        "w": 48,
+        "h": 10,
+        "color": "#ffffff",
+        "layer": -1
+      },
+      {
+        "name": "ground1",
+        "kind": "Body",
+        "x": 0,
+        "y": 150,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 400,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 400,
+            "h": 26,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground2",
+        "kind": "Body",
+        "x": 448,
+        "y": 150,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 352,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 352,
+            "h": 26,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge3",
+        "kind": "Body",
+        "x": 840,
+        "y": 125,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 48,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 48,
+            "h": 4,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge4",
+        "kind": "Body",
+        "x": 920,
+        "y": 100,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 48,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 48,
+            "h": 4,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge5",
+        "kind": "Body",
+        "x": 1000,
+        "y": 125,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 48,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 48,
+            "h": 4,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground6",
+        "kind": "Body",
+        "x": 1080,
+        "y": 150,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 420,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 420,
+            "h": 26,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge7",
+        "kind": "Body",
+        "x": 1550,
+        "y": 130,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 40,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 40,
+            "h": 4,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge8",
+        "kind": "Body",
+        "x": 1630,
+        "y": 110,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 40,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 40,
+            "h": 4,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge9",
+        "kind": "Body",
+        "x": 1710,
+        "y": 130,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 40,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 40,
+            "h": 4,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground10",
+        "kind": "Body",
+        "x": 1800,
+        "y": 150,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 400,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 400,
+            "h": 26,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground11",
+        "kind": "Body",
+        "x": 2240,
+        "y": 150,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 380,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 380,
+            "h": 26,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground12",
+        "kind": "Body",
+        "x": 2320,
+        "y": 126,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 32,
+            "h": 20,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground13",
+        "kind": "Body",
+        "x": 2400,
+        "y": 102,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 32,
+            "h": 44,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground14",
+        "kind": "Body",
+        "x": 2480,
+        "y": 126,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 32,
+            "h": 20,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge15",
+        "kind": "Body",
+        "x": 2670,
+        "y": 138,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 56,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 56,
+            "h": 6,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge16",
+        "kind": "Body",
+        "x": 2780,
+        "y": 118,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 56,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 56,
+            "h": 6,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ledge17",
+        "kind": "Body",
+        "x": 2890,
+        "y": 138,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 56,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 56,
+            "h": 6,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "ground18",
+        "kind": "Body",
+        "x": 3000,
+        "y": 150,
+        "children": [
+          {
+            "name": "top",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 200,
+            "h": 4,
+            "color": "#7fc25a"
+          },
+          {
+            "name": "fill",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 4,
+            "w": 200,
+            "h": 26,
+            "color": "#5b8c3a"
+          }
+        ]
+      },
+      {
+        "name": "coin1",
+        "kind": "Sprite",
+        "x": 150,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin2",
+        "kind": "Sprite",
+        "x": 170,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin3",
+        "kind": "Sprite",
+        "x": 190,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin4",
+        "kind": "Sprite",
+        "x": 424,
+        "y": 110,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin5",
+        "kind": "Sprite",
+        "x": 856,
+        "y": 105,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin6",
+        "kind": "Sprite",
+        "x": 936,
+        "y": 80,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin7",
+        "kind": "Sprite",
+        "x": 1016,
+        "y": 105,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin8",
+        "kind": "Sprite",
+        "x": 1240,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin9",
+        "kind": "Sprite",
+        "x": 1320,
+        "y": 110,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin10",
+        "kind": "Sprite",
+        "x": 1440,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin11",
+        "kind": "Sprite",
+        "x": 1566,
+        "y": 110,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin12",
+        "kind": "Sprite",
+        "x": 1646,
+        "y": 90,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin13",
+        "kind": "Sprite",
+        "x": 1726,
+        "y": 110,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin14",
+        "kind": "Sprite",
+        "x": 2000,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin15",
+        "kind": "Sprite",
+        "x": 2120,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin16",
+        "kind": "Sprite",
+        "x": 2410,
+        "y": 82,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin17",
+        "kind": "Sprite",
+        "x": 2330,
+        "y": 106,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin18",
+        "kind": "Sprite",
+        "x": 2490,
+        "y": 106,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin19",
+        "kind": "Sprite",
+        "x": 2690,
+        "y": 118,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin20",
+        "kind": "Sprite",
+        "x": 2800,
+        "y": 98,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin21",
+        "kind": "Sprite",
+        "x": 2910,
+        "y": 118,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin22",
+        "kind": "Sprite",
+        "x": 3040,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin23",
+        "kind": "Sprite",
+        "x": 3060,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "coin24",
+        "kind": "Sprite",
+        "x": 3080,
+        "y": 130,
+        "w": 8,
+        "h": 8,
+        "texture": "assets/coin.png",
+        "tag": "coin"
+      },
+      {
+        "name": "spikes1",
+        "kind": "Sprite",
+        "x": 1300,
+        "y": 142,
+        "w": 16,
+        "h": 8,
+        "texture": "assets/spikes.png",
+        "tag": "enemy"
+      },
+      {
+        "name": "spikes2",
+        "kind": "Sprite",
+        "x": 2440,
+        "y": 142,
+        "w": 16,
+        "h": 8,
+        "texture": "assets/spikes.png",
+        "tag": "enemy"
+      },
+      {
+        "name": "slime1",
+        "kind": "Sprite",
+        "x": 1180,
+        "y": 140,
+        "w": 12,
+        "h": 10,
+        "texture": "assets/slime.png",
+        "tag": "enemy",
+        "script": "scripts/slime.tdsl"
+      },
+      {
+        "name": "slime2",
+        "kind": "Sprite",
+        "x": 1380,
+        "y": 140,
+        "w": 12,
+        "h": 10,
+        "texture": "assets/slime.png",
+        "tag": "enemy",
+        "script": "scripts/slime.tdsl"
+      },
+      {
+        "name": "slime3",
+        "kind": "Sprite",
+        "x": 1950,
+        "y": 140,
+        "w": 12,
+        "h": 10,
+        "texture": "assets/slime.png",
+        "tag": "enemy",
+        "script": "scripts/slime.tdsl"
+      },
+      {
+        "name": "slime4",
+        "kind": "Sprite",
+        "x": 2080,
+        "y": 140,
+        "w": 12,
+        "h": 10,
+        "texture": "assets/slime.png",
+        "tag": "enemy",
+        "script": "scripts/slime.tdsl"
+      },
+      {
+        "name": "checkpoint1",
+        "kind": "Sprite",
+        "x": 1830,
+        "y": 130,
+        "w": 8,
+        "h": 20,
+        "texture": "assets/checkpoint.png",
+        "tag": "checkpoint"
+      },
+      {
+        "name": "checkpoint2",
+        "kind": "Sprite",
+        "x": 2560,
+        "y": 130,
+        "w": 8,
+        "h": 20,
+        "texture": "assets/checkpoint.png",
+        "tag": "checkpoint"
+      },
+      {
+        "name": "goal",
+        "kind": "Sprite",
+        "x": 3150,
+        "y": 122,
+        "w": 12,
+        "h": 28,
+        "texture": "assets/flag.png",
+        "tag": "goal"
+      },
+      {
+        "name": "hero",
+        "kind": "Body",
+        "x": 30,
+        "y": 120,
+        "tag": "player",
+        "script": "scripts/hero.tdsl",
+        "body": {
+          "script": true
+        },
+        "children": [
+          {
+            "name": "look",
+            "kind": "Sprite",
+            "x": 0,
+            "y": 0,
+            "w": 16,
+            "h": 16,
+            "texture": "assets/hero.png"
+          },
+          {
+            "name": "box",
+            "kind": "Collider",
+            "x": 2,
+            "y": 1,
+            "shape": {
+              "type": "rect",
+              "w": 12,
+              "h": 15
+            }
+          }
+        ]
+      },
+      {
+        "name": "hud",
+        "kind": "Text",
+        "x": 4,
+        "y": 4,
+        "w": 312,
+        "h": 12,
+        "color": "#10202a",
+        "text": "",
+        "font_size": 9,
+        "layer": 10,
+        "script": "scripts/hud.tdsl"
+      }
+    ]
+  }
+}

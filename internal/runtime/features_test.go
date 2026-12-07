@@ -198,3 +198,48 @@ func TestNightExampleRuns(t *testing.T) {
 		t.Fatalf("log:\n%s", sink.all())
 	}
 }
+
+// The platformer example can be finished: a simple bot runs right and jumps
+// at edges, walls and enemies.
+func TestPlatformerExampleCanBeFinished(t *testing.T) {
+	root, err := filepath.Abs("../../examples/platformer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sink := &logSink{}
+	w, _, err := Load(filepath.Join(root, "project.vide.json"), root, Options{Scripts: true, Log: sink.log, Audio: &FakeAudio{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := NewServer(w, root, true, sink.log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := w.PlayerInput(LocalPlayer)
+	in.Press("right")
+	for step := 0; step < 60*90; step++ {
+		hero := w.Avatar(LocalPlayer)
+		jump := hero.body.onWall
+		ground := false
+		w.Each(func(e *Entity) {
+			if e.HasTag("enemy") && e.X > hero.X && e.X-hero.X < 30 && e.Y > hero.Y-10 {
+				jump = true
+			}
+			if e.Name == "top" && e.Parent != nil && hero.X+22 >= e.X && hero.X+22 <= e.X+e.W && e.Y >= hero.Y+14 && e.Y <= hero.Y+40 {
+				ground = true
+			}
+		})
+		if jump || !ground {
+			in.Press("space")
+		}
+		pump(t, s, 1)
+		in.Release("space")
+		if v, _ := w.scripts.eng.Shared("finished"); v.IsTrue() {
+			if len(sink.msgs) > 0 {
+				t.Fatalf("log:\n%s", sink.all())
+			}
+			return
+		}
+	}
+	t.Fatalf("not finished; hero at %v\n%s", w.Avatar(LocalPlayer).X, sink.all())
+}

@@ -1,0 +1,24 @@
+# hud.tdsl — счётчик монет и время; финиш
+
+var total = 0
+var t = 0
+
+when start
+	total = count("coin")
+
+when update
+	if not finished
+		t += 1 per second
+	x = cam_x - 156
+	if not finished
+		text = "Монеты: {coins}/{total}   Время: {floor(t)} с   Падений: {deaths}"
+
+when message "win"
+	text = "ФИНИШ!  Монеты: {coins}/{total}  Время: {round(t)} с  —  Enter: ещё раз"
+
+when key enter pressed
+	if finished
+		coins = 0
+		deaths = 0
+		finished = no
+		restart scene
