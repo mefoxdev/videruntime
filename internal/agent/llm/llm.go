@@ -22,7 +22,11 @@ type Message struct {
 	Content    any        `json:"content"`
 	ToolCalls  []ToolCall `json:"tool_calls,omitempty"`
 	ToolCallID string     `json:"tool_call_id,omitempty"`
-	Name       string     `json:"name,omitempty"`
+	// ReasoningContent is the model's thinking (DeepSeek, Qwen in thinking
+	// mode). It is kept in the conversation and sent back: DeepSeek refuses a
+	// conversation with tools whose earlier thinking is missing.
+	ReasoningContent string `json:"reasoning_content,omitempty"`
+	Name             string `json:"name,omitempty"`
 }
 
 // Text returns the content as text (parts joined).
@@ -92,6 +96,9 @@ type Request struct {
 	Tools       []Tool
 	MaxTokens   int
 	Temperature *float64
+	// Extra fields of the request body, over the client's own (like
+	// {"thinking":{"type":"disabled"}} for DeepSeek).
+	Extra map[string]any
 }
 
 // Response is the model's answer.
@@ -109,6 +116,8 @@ type Client struct {
 	HTTP    *http.Client
 	// Headers are sent with every request (some services want their own).
 	Headers map[string]string
+	// Extra fields of every request body (service-specific switches).
+	Extra map[string]any
 }
 
 // MaxResponseBytes bounds one response.
@@ -120,7 +129,14 @@ func (c *Client) Complete(ctx context.Context, req Request, onText func(string))
 	if c.BaseURL == "" || c.Model == "" {
 		return nil, errors.New("the AI is not set up: base URL and model are needed")
 	}
-	body := map[string]any{"model": c.Model, "messages": req.Messages}
+	body := map[string]any{}
+	for k, v := range c.Extra {
+		body[k] = v
+	}
+	for k, v := range req.Extra {
+		body[k] = v
+	}
+	body["model"], body["messages"] = c.Model, req.Messages
 	if len(req.Tools) > 0 {
 		body["tools"] = req.Tools
 	}
@@ -215,7 +231,7 @@ func apiError(body []byte) string {
 
 func readStream(r io.Reader, onText func(string)) (*Response, error) {
 	out := &Response{Message: Message{Role: "assistant"}}
-	var text strings.Builder
+	var text, reasoning strings.Builder
 	var calls []ToolCall
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64<<10), 8<<20)
@@ -231,8 +247,9 @@ func readStream(r io.Reader, onText func(string)) (*Response, error) {
 		var ev struct {
 			Choices []struct {
 				Delta struct {
-					Content   string `json:"content"`
-					ToolCalls []struct {
+					Content          string `json:"content"`
+					ReasoningContent string `json:"reasoning_content"`
+					ToolCalls        []struct {
 						Index    int    `json:"index"`
 						ID       string `json:"id"`
 						Type     string `json:"type"`
@@ -259,6 +276,7 @@ func readStream(r io.Reader, onText func(string)) (*Response, error) {
 			out.Usage = *ev.Usage
 		}
 		for _, ch := range ev.Choices {
+			reasoning.WriteString(ch.Delta.ReasoningContent)
 			if ch.Delta.Content != "" {
 				text.WriteString(ch.Delta.Content)
 				onText(ch.Delta.Content)
@@ -288,6 +306,7 @@ func readStream(r io.Reader, onText func(string)) (*Response, error) {
 		return nil, fmt.Errorf("the AI answer broke off: %v", err)
 	}
 	out.Message.Content = text.String()
+	out.Message.ReasoningContent = reasoning.String()
 	for i := range calls {
 		if calls[i].ID == "" {
 			calls[i].ID = fmt.Sprintf("call_%d", i)

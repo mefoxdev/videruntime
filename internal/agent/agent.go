@@ -293,6 +293,16 @@ func llmText(parts []llm.ContentPart) string {
 // Summarize writes a commit message for a patch: a title under 72
 // characters, a blank line and a few lines of what changed.
 func Summarize(ctx context.Context, c *llm.Client, patch string) (string, error) {
+	return summarize(ctx, c, patch, nil)
+}
+
+// SummarizeWith is Summarize with the thinking of cfg's service switched off
+// (a commit message needs none, and thinking costs time and tokens).
+func SummarizeWith(ctx context.Context, cfg *Config, patch string) (string, error) {
+	return summarize(ctx, cfg.Client(), patch, cfg.noThinking())
+}
+
+func summarize(ctx context.Context, c *llm.Client, patch string, extra map[string]any) (string, error) {
 	if len(patch) > 40000 {
 		patch = patch[:40000] + "\n(cut)"
 	}
@@ -304,6 +314,7 @@ func Summarize(ctx context.Context, c *llm.Client, patch string) (string, error)
 		},
 		MaxTokens:   300,
 		Temperature: &zero,
+		Extra:       extra,
 	}, nil)
 	if err != nil {
 		return "", err

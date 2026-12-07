@@ -12,8 +12,28 @@ tools is open to any other agent through MCP. There are three ways in:
 ## Setting up the model
 
 Any service with an OpenAI-compatible chat API: OpenAI, OpenRouter, DeepSeek,
-Mistral, a local Ollama / llama.cpp / LM Studio. In the studio: AI → Settings.
-In the terminal: `videx setup`. The settings live in
+Mistral, a local Ollama / llama.cpp / LM Studio. In the studio: AI → Settings
+(Test checks the connection). In the terminal: `videx setup`.
+
+Ready presets (address, models, prices, how to switch thinking off for commit
+messages):
+
+| Preset | Address | Models |
+|---|---|---|
+| `deepseek` | https://api.deepseek.com | `deepseek-flash` (sees images), `deepseek-v4-pro` |
+| `qwen` (Singapore) | https://dashscope-intl.aliyuncs.com/compatible-mode/v1 | `qwen3.7-plus`, `qwen4-max` (both see images), `qwen3.8-flash` |
+| `qwen-us` (Virginia) | https://dashscope-us.aliyuncs.com/compatible-mode/v1 | the same |
+| `qwen-cn` (Beijing) | https://dashscope.aliyuncs.com/compatible-mode/v1 | the same |
+
+```
+videx setup deepseek            # Flash
+videx setup qwen qwen4-max
+```
+
+Without a key in the settings the preset reads `DEEPSEEK_API_KEY` or
+`DASHSCOPE_API_KEY`; a key from the environment is never written to the file.
+Qwen keys are per region. The thinking of DeepSeek (on by default) is kept in
+the conversation and sent back, as its API requires when tools are used. The settings live in
 `<config dir>/vide/agent.json` (readable only by you); the variables
 `VIDE_AI_BASE_URL`, `VIDE_AI_MODEL` and `VIDE_AI_KEY` override them.
 

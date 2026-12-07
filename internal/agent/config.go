@@ -30,7 +30,7 @@ type Config struct {
 
 	// Limits. 0 means the default.
 	MaxSteps      int     `json:"max_steps,omitempty"`      // tool rounds per request, default 40
-	MaxTokens     int     `json:"max_tokens,omitempty"`     // tokens of one answer, default 8192
+	MaxTokens     int     `json:"max_tokens,omitempty"`     // tokens of one answer (thinking included), default 32000
 	ContextTokens int     `json:"context_tokens,omitempty"` // the model's context, default 64000
 	BudgetTokens  int     `json:"budget_tokens,omitempty"`  // tokens of a whole session, default unlimited
 	PriceIn       float64 `json:"price_in,omitempty"`       // money per million prompt tokens
@@ -38,6 +38,13 @@ type Config struct {
 	BudgetMoney   float64 `json:"budget_money,omitempty"`   // money of a whole session, 0 = unlimited
 
 	Headers map[string]string `json:"headers,omitempty"`
+	// Preset is the service this was set up from (presets.go), "" for any other.
+	Preset string `json:"preset,omitempty"`
+	// Extra fields of every request body (service switches, like DeepSeek's
+	// {"thinking":{"type":"disabled"}} or Qwen's {"enable_thinking":false}).
+	Extra map[string]any `json:"extra,omitempty"`
+
+	keyFromEnv bool
 }
 
 // ConfigPath is where the configuration is kept.
@@ -73,10 +80,16 @@ func LoadConfig() (*Config, error) {
 	if v := os.Getenv("VIDE_AI_KEY"); v != "" {
 		c.APIKey = v
 	}
+	c.resolveKey()
+	return c, nil
+}
+
+// resolveKey reads the key from APIKeyEnv when the settings hold none.
+func (c *Config) resolveKey() {
 	if c.APIKey == "" && c.APIKeyEnv != "" {
 		c.APIKey = os.Getenv(c.APIKeyEnv)
+		c.keyFromEnv = c.APIKey != ""
 	}
-	return c, nil
 }
 
 // Save writes the configuration (readable only by its owner).
@@ -88,7 +101,11 @@ func (c *Config) Save() error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}
-	data, err := json.MarshalIndent(c, "", "  ")
+	saved := *c
+	if c.keyFromEnv {
+		saved.APIKey = "" // a key from the environment stays there
+	}
+	data, err := json.MarshalIndent(&saved, "", "  ")
 	if err != nil {
 		return err
 	}
@@ -104,11 +121,12 @@ func (c *Config) Ready() bool { return c != nil && c.BaseURL != "" && c.Model !=
 
 // Client makes the API client.
 func (c *Config) Client() *llm.Client {
-	return &llm.Client{BaseURL: c.BaseURL, APIKey: c.APIKey, Model: c.Model, Headers: c.Headers}
+	c.resolveKey()
+	return &llm.Client{BaseURL: c.BaseURL, APIKey: c.APIKey, Model: c.Model, Headers: c.Headers, Extra: c.Extra}
 }
 
 func (c *Config) maxSteps() int      { return or(c.MaxSteps, 40) }
-func (c *Config) maxTokens() int     { return or(c.MaxTokens, 8192) }
+func (c *Config) maxTokens() int     { return or(c.MaxTokens, 32000) }
 func (c *Config) contextTokens() int { return or(c.ContextTokens, 64000) }
 
 func or(v, d int) int {

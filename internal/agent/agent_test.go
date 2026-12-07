@@ -42,7 +42,8 @@ func (f *fakeModel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Unlock()
 	if req["stream"] == true && f.stream {
 		var m struct {
-			Content   string `json:"content"`
+			Content          string `json:"content"`
+			ReasoningContent string `json:"reasoning_content"`
 			ToolCalls []struct {
 				ID       string `json:"id"`
 				Function struct {
@@ -52,6 +53,10 @@ func (f *fakeModel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		json.Unmarshal([]byte(reply), &m)
 		w.Header().Set("Content-Type", "text/event-stream")
+		if m.ReasoningContent != "" {
+			b, _ := json.Marshal(m.ReasoningContent)
+			fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"reasoning_content\":%s}}]}\n\n", b)
+		}
 		for _, word := range strings.SplitAfter(m.Content, " ") {
 			b, _ := json.Marshal(word)
 			fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":%s}}]}\n\n", b)
@@ -188,5 +193,72 @@ func TestSummarize(t *testing.T) {
 	bad := &Config{BaseURL: srv.URL, APIKey: "wrong", Model: "m"}
 	if _, err := Summarize(context.Background(), bad.Client(), "x"); err == nil || !strings.Contains(err.Error(), "bad key") {
 		t.Fatal(err)
+	}
+}
+
+// DeepSeek refuses a conversation with tools whose earlier thinking is
+// missing: the agent keeps reasoning_content and sends it back.
+func TestReasoningIsSentBack(t *testing.T) {
+	for _, stream := range []bool{false, true} {
+		fm := &fakeModel{stream: stream, replies: []string{
+			`{"role":"assistant","content":"","reasoning_content":"I should read a.tdsl","tool_calls":[` + call("c1", "read_file", `{"path":"scripts/a.tdsl"}`) + `]}`,
+			`{"role":"assistant","content":"ok"}`,
+		}}
+		srv := httptest.NewServer(fm)
+		cfg := &Config{BaseURL: srv.URL, APIKey: "k", Model: "m", Preset: "deepseek", Extra: map[string]any{"thinking": map[string]any{"type": "enabled"}}}
+		a := New(cfg, newProject(t))
+		if !stream {
+			a.OnEvent = nil
+		} else {
+			a.OnEvent = func(Event) {}
+		}
+		if _, err := a.Send(context.Background(), "go"); err != nil {
+			t.Fatal(err)
+		}
+		srv.Close()
+		second := fm.reqs[1]
+		if _, ok := second["thinking"]; !ok {
+			t.Fatal("the extra fields are sent")
+		}
+		asst := second["messages"].([]any)[2].(map[string]any)
+		if asst["reasoning_content"] != "I should read a.tdsl" {
+			t.Fatalf("stream=%v: %v", stream, asst)
+		}
+	}
+}
+
+func TestPresets(t *testing.T) {
+	t.Setenv("DEEPSEEK_API_KEY", "from-env")
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	c := &Config{}
+	if err := c.Use("deepseek", ""); err != nil {
+		t.Fatal(err)
+	}
+	if c.Model != "deepseek-flash" || !c.Vision || c.BaseURL != "https://api.deepseek.com" || c.APIKeyEnv != "DEEPSEEK_API_KEY" {
+		t.Fatalf("%+v", c)
+	}
+	if err := c.Use("qwen", "qwen4-max"); err != nil || c.Model != "qwen4-max" || !strings.Contains(c.BaseURL, "dashscope-intl") {
+		t.Fatal(c, err)
+	}
+	if err := c.Use("qwen", "nope"); err == nil {
+		t.Fatal("unknown model")
+	}
+	if c.noThinking()["enable_thinking"] != false {
+		t.Fatal("qwen thinking switch")
+	}
+	// a key from the environment is used but not written to the file
+	d := &Config{}
+	d.Use("deepseek", "deepseek-v4-pro")
+	if d.Client().APIKey != "from-env" {
+		t.Fatal("the key comes from the environment")
+	}
+	if err := d.Save(); err != nil {
+		t.Fatal(err)
+	}
+	p, _ := ConfigPath()
+	data, _ := os.ReadFile(p)
+	if strings.Contains(string(data), "from-env") || !strings.Contains(string(data), "DEEPSEEK_API_KEY") {
+		t.Fatalf("saved: %s", data)
 	}
 }

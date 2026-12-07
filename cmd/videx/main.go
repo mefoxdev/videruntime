@@ -37,7 +37,8 @@ or one above it.
 
   chat                      talk with the agent (the default command)
   ask "request"             one request to the agent, then exit
-  setup                     choose the AI service, model and key
+  setup [deepseek|qwen|qwen-us|qwen-cn [model]]
+                            choose the AI service, model and key
   mcp [-http 127.0.0.1:7801] [-read-only]
                             serve the project's tools to other agents over
                             MCP (stdio, or HTTP with a token)
@@ -73,7 +74,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	if cmd == "setup" {
-		exit(setup())
+		exit(setup(args))
 		return
 	}
 	root, err := findProject(*dir)
@@ -235,34 +236,89 @@ func isTerminal(f *os.File) bool {
 	return err == nil && st.Mode()&os.ModeCharDevice != 0
 }
 
-func setup() error {
+func setup(args []string) error {
 	c, err := agent.LoadConfig()
 	if err != nil {
 		return err
 	}
-	fmt.Println("The AI is any OpenAI-compatible service. Examples of the address:")
-	fmt.Println("  https://api.openai.com/v1   https://openrouter.ai/api/v1   https://api.deepseek.com/v1")
-	fmt.Println("  http://localhost:11434/v1 (Ollama, on this computer)")
-	ask := func(q, cur string) string {
-		v := prompt(fmt.Sprintf("%s [%s]: ", q, cur))
-		if v == "" {
-			return cur
+	// videx setup deepseek [model]  /  videx setup qwen qwen4-max: no questions but the key
+	if len(args) > 0 {
+		model := ""
+		if len(args) > 1 {
+			model = args[1]
 		}
-		return v
+		if err := c.Use(args[0], model); err != nil {
+			return err
+		}
+	} else {
+		fmt.Println("Which AI?")
+		for i, p := range agent.Presets {
+			fmt.Printf("  %d  %s\n", i+1, p.Name)
+		}
+		fmt.Printf("  %d  another OpenAI-compatible service (OpenAI, OpenRouter, Ollama...)\n", len(agent.Presets)+1)
+		var n int
+		fmt.Sscan(prompt("Number: "), &n)
+		switch {
+		case n >= 1 && n <= len(agent.Presets):
+			p := agent.Presets[n-1]
+			fmt.Println("Model:")
+			for i, m := range p.Models {
+				fmt.Printf("  %d  %s — %s\n", i+1, m.ID, m.Label)
+			}
+			var k int
+			fmt.Sscan(prompt("Number [1]: "), &k)
+			k = max(k, 1)
+			if k > len(p.Models) {
+				return errors.New("no such model")
+			}
+			c.APIKey, c.APIKeyEnv = "", ""
+			if err := c.Use(p.ID, p.Models[k-1].ID); err != nil {
+				return err
+			}
+		case n == len(agent.Presets)+1:
+			fmt.Println("Examples: https://api.openai.com/v1   https://openrouter.ai/api/v1   http://localhost:11434/v1 (Ollama)")
+			ask := func(q, cur string) string {
+				if v := prompt(fmt.Sprintf("%s [%s]: ", q, cur)); v != "" {
+					return v
+				}
+				return cur
+			}
+			c.Preset, c.Extra = "", nil
+			c.BaseURL = ask("Address", c.BaseURL)
+			c.Model = ask("Model", c.Model)
+			c.Vision = strings.HasPrefix(strings.ToLower(ask("Does the model see images? (yes/no)", yesNo(c.Vision))), "y")
+		default:
+			return errors.New("no such choice")
+		}
 	}
-	c.BaseURL = ask("Address", c.BaseURL)
-	c.Model = ask("Model", c.Model)
+	if p, ok := agent.FindPreset(c.Preset); ok {
+		if p.Note != "" {
+			fmt.Println(p.Note)
+		}
+		fmt.Printf("The key is made at %s.\n", p.KeyPage)
+		if c.APIKeyEnv != "" && os.Getenv(c.APIKeyEnv) != "" {
+			fmt.Printf("(Empty: take it from $%s.)\n", c.APIKeyEnv)
+		}
+	}
 	if k := prompt("API key (empty: keep; \"-\": none): "); k == "-" {
 		c.APIKey = ""
 	} else if k != "" {
-		c.APIKey = k
+		c.APIKey, c.APIKeyEnv = k, ""
 	}
-	c.Vision = strings.HasPrefix(strings.ToLower(ask("Does the model see images? (yes/no)", yesNo(c.Vision))), "y")
+	fmt.Print("Checking... ")
+	if err := c.Test(context.Background()); err != nil {
+		fmt.Println("it does not work:", err)
+		if !strings.HasPrefix(strings.ToLower(prompt("Save anyway? (y/N) ")), "y") {
+			return nil
+		}
+	} else {
+		fmt.Println("works.")
+	}
 	if err := c.Save(); err != nil {
 		return err
 	}
 	p, _ := agent.ConfigPath()
-	fmt.Println("Saved to", p)
+	fmt.Printf("Saved to %s: %s, model %s\n", p, c.BaseURL, c.Model)
 	return nil
 }
 
@@ -281,7 +337,7 @@ func commitMessage(ctx context.Context, box *tools.Box, interactive bool) (strin
 	}
 	if c, _ := agent.LoadConfig(); c.Ready() {
 		sctx, cancel := context.WithTimeout(ctx, 90*time.Second)
-		msg, err := agent.Summarize(sctx, c.Client(), patch)
+		msg, err := agent.SummarizeWith(sctx, c, patch)
 		cancel()
 		if err == nil {
 			return msg, files, nil
