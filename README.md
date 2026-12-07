@@ -67,6 +67,23 @@ The same with `vide-run`: `-host :7777`, `-join 192.168.1.5`, `-server :7777`. T
 `player` becomes each player's hero. See [docs/network.md](docs/network.md); the TrueDSL side
 (animations, light, camera, players) is in [docs/truedsl/extensions.md](docs/truedsl/extensions.md).
 
+## AI agent and MCP
+
+`videx` is the AI agent of ViDE for the terminal (any OpenAI-compatible model)
+and an MCP server that gives other agents the project's tools: files, scenes
+edited node by node, Vimg pictures, Vtune songs, check, headless playtest with
+screenshots, and a git history of every save on the branch `vide/autosave`
+with a review before anything reaches your branch.
+
+```sh
+go install ./cmd/videx
+videx setup                          # address, model, key
+videx -C examples/platformer ask "make the hero jump higher"
+videx -C examples/platformer mcp     # for Claude Code, Cursor, ...
+```
+
+See [docs/agent.md](docs/agent.md).
+
 ## Play an animation
 
 `vide.Animate2D(path)` plays a standalone `.vimg` animation without a project file. Use `vide.Animate2DWithSound(path, soundPath)` with a separate WAV, MP3 or OGG file (played once while the animation loops):
